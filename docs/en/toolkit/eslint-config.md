@@ -84,10 +84,16 @@ What's interesting isn't the count but the kinds of findings:
   comments, so decisions like this are better written as `// eslint-disable-next-line` with a
   reason.
 - **`react-hooks/refs` in `usePrevious` is right.** Reading `ref.current` during render doesn't
-  work with the React Compiler, and the React docs advise against it.
+  work with the React Compiler, and the React docs advise against it. The old version also returned
+  the same value as `value` after a re-render that didn't change `value`.
 - **`react-hooks/purity` in `useThrottledCallback` is probably a false positive.** `Date.now()`
   is inside a function created in `useMemo` but only called from events, not during render.
   Linters are heuristics: read the reason before changing code.
+
+::: tip Now fixed
+This repo now runs `pnpm lint` in CI with `chalidade({ react: true })`. `usePrevious` was
+rewritten, and the other four findings got an `// eslint-disable-next-line` with a reason.
+:::
 
 ## Deliberately left out
 

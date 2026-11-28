@@ -55,6 +55,7 @@ export function useLocalStorage<T>(
       return initialValue;
     }
     // initialValue dan deserialize sengaja tidak jadi dependency: hanya raw yang menentukan nilai.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [raw]);
 
   const write = useCallback(
@@ -84,6 +85,9 @@ export function useLocalStorage<T>(
       const resolved = typeof next === "function" ? (next as (p: T) => T)(prev) : next;
       write(serialize(resolved));
     },
+    // Sama seperti di atas: identitas setValue hanya berubah kalau key berubah, supaya aman
+    // dipakai sebagai dependency. serialize/deserialize/initialValue diambil dari render pertama.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [key, write],
   );
 

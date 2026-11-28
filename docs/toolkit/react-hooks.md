@@ -28,7 +28,7 @@ Membutuhkan React 18 atau lebih baru (`useSyncExternalStore`).
 | [`useOnClickOutside`](#useonclickoutside) | Menutup dropdown/popover saat klik di luar |
 | [`useIntersectionObserver`](#useintersectionobserver) | Lazy load, infinite scroll, animasi masuk |
 | [`useVirtualList`](#usevirtuallist) | List ribuan baris: hanya baris terlihat yang dirender |
-| [`usePrevious`](#useprevious) | Nilai di render sebelumnya |
+| [`usePrevious`](#useprevious) | Nilai berbeda sebelumnya |
 | [`useLatest`](#uselatest) | Ref berisi nilai terbaru (anti stale closure) |
 | `useIsomorphicLayoutEffect` | `useLayoutEffect` tanpa peringatan di server |
 
@@ -153,6 +153,12 @@ Untuk tinggi baris yang berbeda-beda, pakai library seperti TanStack Virtual ata
 const prevCount = usePrevious(count);
 const direction = prevCount === undefined ? null : count > prevCount ? "naik" : "turun";
 ```
+
+Mengembalikan nilai **berbeda** sebelumnya, bukan nilai di render sebelumnya. Bedanya terlihat saat
+komponen re-render karena hal lain: `prevCount` tetap nilai lama yang berbeda, jadi `direction`
+tidak tiba-tiba menjadi `"turun"` hanya karena `count === prevCount`. Implementasinya memakai pola
+[menyimpan informasi dari render sebelumnya](https://react.dev/reference/react/useState#storing-information-from-previous-renders)
+dari dokumentasi React, bukan `useRef` yang dibaca saat render.
 
 ## `useLatest`
 

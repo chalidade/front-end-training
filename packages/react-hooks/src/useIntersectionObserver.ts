@@ -31,6 +31,7 @@ export function useIntersectionObserver(options: IntersectionOptions = {}) {
     observer.observe(node);
     return () => observer.disconnect();
     // threshold dibandingkan lewat thresholdKey supaya array literal tidak memicu ulang.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [node, root, rootMargin, thresholdKey, once]);
 
   const ref = useCallback((el: Element | null) => setNode(el), []);

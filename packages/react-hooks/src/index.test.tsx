@@ -125,6 +125,17 @@ describe("usePrevious", () => {
     rerender({ v: 2 });
     expect(result.current).toBe(1);
   });
+
+  it("tidak ikut berubah saat re-render tanpa perubahan nilai", () => {
+    const { result, rerender } = renderHook(({ v, other }) => usePrevious(v) ?? `x${other}`, {
+      initialProps: { v: 1, other: 0 },
+    });
+    rerender({ v: 2, other: 0 });
+    rerender({ v: 2, other: 1 }); // render ulang karena prop lain
+    expect(result.current).toBe(1);
+    rerender({ v: 3, other: 1 });
+    expect(result.current).toBe(2);
+  });
 });
 
 describe("useEventListener & useOnClickOutside", () => {

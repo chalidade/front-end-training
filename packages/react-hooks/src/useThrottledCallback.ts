@@ -27,6 +27,9 @@ export function useThrottledCallback<A extends unknown[]>(
       latest.current(...args);
     };
     const call = ((...args: A) => {
+      // Fungsi ini dipanggil dari event, bukan saat render, jadi Date.now() di sini aman.
+      // Aturan purity menganalisis isi useMemo dan tidak bisa membedakannya.
+      // eslint-disable-next-line react-hooks/purity
       const wait = interval - (Date.now() - last.current);
       if (wait <= 0 && timer.current === undefined) {
         fire(args);

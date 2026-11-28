@@ -72,6 +72,7 @@ dikuasai, dan hasil yang dipublikasikan dalam satu halaman yang bisa dibagikan a
 pnpm install
 pnpm test        # vitest di semua package
 pnpm typecheck
+pnpm lint        # ESLint dengan @chalidade/eslint-config
 pnpm build       # tsup → ESM + CJS + .d.ts
 pnpm changeset   # catat perubahan sebelum rilis
 pnpm docs:dev    # jalankan situs dokumentasi di http://localhost:5173/front-end-training/
