@@ -28,7 +28,7 @@ Requires React 18 or newer (`useSyncExternalStore`).
 | [`useOnClickOutside`](#useonclickoutside) | Closing a dropdown/popover on outside click |
 | [`useIntersectionObserver`](#useintersectionobserver) | Lazy loading, infinite scroll, enter animations |
 | [`useVirtualList`](#usevirtuallist) | Lists with thousands of rows: only visible rows are rendered |
-| [`usePrevious`](#useprevious) | The value from the previous render |
+| [`usePrevious`](#useprevious) | The previous distinct value |
 | [`useLatest`](#uselatest) | A ref holding the latest value (no stale closures) |
 | `useIsomorphicLayoutEffect` | `useLayoutEffect` without server warnings |
 
@@ -155,6 +155,13 @@ For rows of varying height, use a library such as TanStack Virtual or CSS
 const prevCount = usePrevious(count);
 const direction = prevCount === undefined ? null : count > prevCount ? "up" : "down";
 ```
+
+Returns the previous **distinct** value, not the value from the previous render. The difference
+shows when the component re-renders for another reason: `prevCount` stays the older distinct value,
+so `direction` doesn't suddenly become `"down"` just because `count === prevCount`. It's
+implemented with the
+[storing information from previous renders](https://react.dev/reference/react/useState#storing-information-from-previous-renders)
+pattern from the React docs, not a `useRef` read during render.
 
 ## `useLatest`
 

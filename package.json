@@ -11,6 +11,7 @@
     "build": "pnpm -r --filter \"./packages/**\" build",
     "test": "pnpm -r --filter \"./packages/**\" test",
     "typecheck": "pnpm -r --filter \"./packages/**\" typecheck",
+    "lint": "pnpm --filter @chalidade/eslint-config build && eslint .",
     "changeset": "changeset",
     "version-packages": "changeset version",
     "docs:dev": "pnpm --filter @chalidade/learn-theme build && vitepress dev docs",
@@ -19,10 +20,12 @@
     "docs:typecheck": "vue-tsc --noEmit -p docs/.vitepress/tsconfig.json"
   },
   "devDependencies": {
+    "@chalidade/eslint-config": "workspace:*",
     "@chalidade/learn-theme": "workspace:*",
     "@changesets/cli": "^2.27.0",
     "@types/markdown-it": "^14.2.0",
     "@types/node": "^22.20.5",
+    "eslint": "10.14.0",
     "markdown-it": "^14.3.3",
     "mermaid": "^11.17.2",
     "tsup": "^8.3.0",

@@ -84,10 +84,16 @@ Yang menarik bukan jumlahnya, tapi jenisnya:
   pada `raw`, dan sudah diberi komentar. Linter tidak membaca komentar, jadi keputusan seperti ini
   sebaiknya ditulis dengan `// eslint-disable-next-line` beserta alasannya.
 - **`react-hooks/refs` di `usePrevious` benar.** Membaca `ref.current` saat render tidak cocok
-  dengan React Compiler, dan dokumentasi React memang tidak menyarankannya.
+  dengan React Compiler, dan dokumentasi React memang tidak menyarankannya. Versi lama juga
+  mengembalikan nilai yang sama dengan `value` setelah re-render yang tidak mengubah `value`.
 - **`react-hooks/purity` di `useThrottledCallback` kemungkinan salah sasaran.** `Date.now()`
   berada di fungsi yang dibuat di dalam `useMemo` tapi baru dipanggil saat event, bukan saat
   render. Linter adalah heuristik: baca alasannya sebelum mengubah kode.
+
+::: tip Sudah diperbaiki
+Repo ini sekarang menjalankan `pnpm lint` di CI dengan `chalidade({ react: true })`. `usePrevious`
+ditulis ulang, dan empat temuan lain diberi `// eslint-disable-next-line` beserta alasannya.
+:::
 
 ## Yang sengaja tidak ada
 
