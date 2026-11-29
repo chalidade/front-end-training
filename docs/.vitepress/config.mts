@@ -70,6 +70,7 @@ function sidebar(lang: "id" | "en"): DefaultTheme.Sidebar {
           { text: "@chalidade/security-headers", link: `${p}/toolkit/security-headers` },
           { text: "@chalidade/http-cache-presets", link: `${p}/toolkit/http-cache-presets` },
           { text: "@chalidade/eslint-config", link: `${p}/toolkit/eslint-config` },
+          { text: "@chalidade/ui", link: `${p}/toolkit/ui` },
         ],
       },
     ],
