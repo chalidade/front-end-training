@@ -70,6 +70,6 @@ default browser (fokus, form, keyboard) bisa didapat tanpa JavaScript.
 
 ## Toolkit terkait
 
-- (rencana) `@chalidade/ui`: semua komponen mengikuti pola APG
+- [`@chalidade/ui`](/toolkit/ui): komponen headless yang mengikuti pola APG, dimulai dari Tabs (komponen lain menyusul)
 - Deep dive: [Accessibility tree & cara screen reader bekerja](../deep-dives/accessibility-tree.md)
 - Deep dive: [Internationalization (i18n)](../deep-dives/i18n.md): `lang`, `dir`, `Intl`
