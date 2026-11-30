@@ -2,8 +2,8 @@
 
 Komponen React yang aksesibel dan *headless*: paket ini mengurus struktur, ARIA, fokus, dan
 keyboard sesuai [WAI-ARIA Authoring Practices (APG)](https://www.w3.org/WAI/ARIA/apg/), sedangkan
-tampilannya sepenuhnya milikmu. Komponen pertama adalah **Tabs**. Komponen lain (Dialog, Combobox,
-…) akan menyusul satu per satu.
+tampilannya sepenuhnya milikmu. Komponen yang sudah ada: **[Tabs](#tabs)** dan **[Dialog](#dialog)**.
+Komponen lain (Combobox, Menu, …) akan menyusul satu per satu.
 
 ```bash
 pnpm add @chalidade/ui
@@ -79,7 +79,7 @@ Memakai selektor `[role="tab"][data-state="active"]` alih-alih kelas `.active` p
 yang bagus: kalau ARIA-nya salah, tampilannya ikut salah, jadi bug aksesibilitas ketahuan saat
 dilihat.
 
-## Eksperimen: keyboard sungguhan di Chromium
+### Eksperimen: keyboard sungguhan di Chromium
 
 Komponen di-bundle dengan esbuild, dijalankan di Chromium (Playwright), dengan tombol "sebelum" dan
 "sesudah" di sekitarnya. Fokus dimulai dari tombol "sebelum", lalu tombol ditekan berurutan.
@@ -125,7 +125,7 @@ Pohon aksesibilitas yang dilihat pembaca layar (`ariaSnapshot` Playwright):
 Panel mendapat nama "Akun" dari `aria-labelledby` yang menunjuk ke tab-nya. Panel yang tidak aktif
 tidak muncul sama sekali karena atribut `hidden`.
 
-## Keputusan desain
+### Keputusan desain
 
 - **Panel yang tidak aktif tetap ter-mount** (`hidden`, bukan dihapus), jadi isian form dan posisi
   scroll tidak hilang saat berpindah tab. Kalau panel berat, render isinya secara kondisional di
@@ -134,6 +134,87 @@ tidak muncul sama sekali karena atribut `hidden`.
   context. Lebih sedikit kode, dan tab yang dirender kondisional tetap berurutan dengan benar.
 - **Belum ada dukungan RTL** untuk arah panah. Di halaman `dir="rtl"`, panah kanan tetap ke tab
   berikutnya di DOM. Lihat [deep dive i18n](/deep-dives/i18n) untuk kenapa ini penting.
+
+## Dialog
+
+Dialog modal sesuai pola [APG Dialog (Modal)](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/),
+dibangun di atas elemen `<dialog>` native dan `showModal()`.
+
+```tsx
+import { Dialog, DialogClose, DialogDescription, DialogTitle } from "@chalidade/ui";
+
+const [open, setOpen] = useState(false);
+
+<button onClick={() => setOpen(true)}>Hapus proyek</button>
+<Dialog open={open} onOpenChange={setOpen}>
+  <DialogTitle>Hapus proyek?</DialogTitle>
+  <DialogDescription>Tindakan ini tidak bisa dibatalkan.</DialogDescription>
+  <DialogClose>Batal</DialogClose>
+  <button onClick={hapus}>Hapus</button>
+</Dialog>
+```
+
+| Prop `<Dialog>` | Default | Arti |
+| --- | --- | --- |
+| `open` / `onOpenChange` | wajib | selalu controlled: dialog hanya terbuka atau tertutup lewat state-mu |
+| `closeOnBackdropClick` | `true` | matikan untuk dialog berisi form panjang, supaya isian tidak hilang karena salah klik |
+| `lockScroll` | `true` | cegah halaman di belakang ikut ter-scroll |
+
+`DialogTitle` wajib ada karena menjadi nama aksesibel dialog. `DialogDescription` opsional.
+Isi dialog hanya dirender saat terbuka. Styling memakai `dialog[data-state="open"]` dan
+pseudo-element `::backdrop`.
+
+### Kenapa `<dialog>` native?
+
+`showModal()` memberi hal yang dulu harus ditulis sendiri dengan susah payah: konten di luar
+dialog menjadi **inert** (tidak bisa difokus, diklik, atau dibaca pembaca layar), dialog tampil di
+**top layer** (tidak perlu portal atau z-index), fokus awal masuk ke elemen pertama, dan Escape
+memicu event `cancel`. Komponen ini hanya menambahkan yang belum ada:
+
+- **State React yang berkuasa.** Escape dan `<form method="dialog">` biasanya menutup dialog
+  langsung di DOM. Komponen ini mencegahnya lalu memanggil `onOpenChange(false)`, jadi state React
+  dan DOM tidak pernah berbeda.
+- **Label ARIA** dari `DialogTitle` dan `DialogDescription`.
+- **Klik backdrop**: klik di backdrop tercatat sebagai klik pada elemen `<dialog>` di luar kotaknya.
+- **Kunci scroll** dan **fokus kembali ke pemicu** saat dialog ditutup.
+
+### Eksperimen: fokus, inert, dan Escape di Chromium
+
+Halaman berisi tombol "Hapus proyek", sebuah tautan, dan konten setinggi 3000px. Dialog berisi
+satu input dan dua tombol.
+
+```text
+buka          open=true fokus=input:Ketik nama proyek overflow=hidden
+Tab x5        button:Batal → button:Hapus → body → input:Ketik nama proyek → button:Batal
+AX tree       dialog:Hapus proyek?, textbox:Ketik nama proyek, button:Batal, button:Hapus
+elemen di titik tautan belakang: dialog
+scrollY setelah wheel: 0
+Escape        open=false fokus=button:Hapus proyek
+buka lagi     open=true
+klik backdrop open=false fokus=button:Hapus proyek
+```
+
+Yang bisa dibaca dari sini:
+
+- **Fokus tidak pernah sampai ke tombol dan tautan di belakang.** Setelah tombol terakhir, fokus
+  sempat ke `body` (di browser sungguhan: ke address bar), lalu kembali ke dalam dialog. Ini
+  perilaku standar `showModal()`: pengguna tetap bisa keluar ke UI browser, tapi tidak ke konten
+  di belakang dialog.
+- **Pohon aksesibilitas Chromium hanya berisi dialog** (diambil lewat CDP
+  `Accessibility.getFullAXTree`). Menariknya, `ariaSnapshot` Playwright masih menampilkan tombol dan
+  tautan di belakang, karena Playwright menghitung pohonnya sendiri. Alat uji tidak selalu melihat
+  hal yang sama dengan pembaca layar.
+- **Klik ke tautan di belakang mengenai `<dialog>`**, bukan tautannya, dan halaman tidak ter-scroll.
+- **Escape dan klik backdrop menutup dialog** dan fokus kembali ke tombol "Hapus proyek".
+
+### Keputusan desain
+
+- **Selalu controlled.** Dialog hampir selalu dibuka oleh sesuatu di luar dirinya (tombol,
+  respons API), jadi state-nya memang milik komponen induk.
+- **Tidak ada `DialogTrigger`.** Tombol pembuka adalah `<button>` biasa milikmu. Fokus kembali ke
+  elemen mana pun yang terfokus saat dialog dibuka.
+- **Hanya dialog modal.** Dialog non-modal (`show()`) jarang dibutuhkan dan punya aturan fokus yang
+  berbeda.
 
 ## Konsep terkait
 
@@ -147,4 +228,7 @@ Latihan yang disarankan: baca
 [`Tabs.tsx`](https://github.com/chalidade/front-end-training/blob/main/packages/ui/src/Tabs.tsx),
 lalu jawab sebelum melihat test-nya. Kenapa tab yang aktif, bukan tab pertama, yang mendapat
 `tabIndex=0`? Apa yang rusak kalau `Tab` dirender sebagai `<div role="tab">`, bukan `<button>`?
-Tambahkan dukungan `dir="rtl"`, lalu tulis test-nya.
+Tambahkan dukungan `dir="rtl"`, lalu tulis test-nya. Untuk
+[`Dialog.tsx`](https://github.com/chalidade/front-end-training/blob/main/packages/ui/src/Dialog.tsx):
+kenapa event `cancel` di-`preventDefault()`? Apa yang terjadi kalau tombol pemicu sudah hilang dari
+DOM saat dialog ditutup?

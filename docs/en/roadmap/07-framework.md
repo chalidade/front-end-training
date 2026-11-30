@@ -73,4 +73,4 @@ Svelte, Solid, and Qwik for comparison.
 
 - [`@chalidade/react-hooks`](../toolkit/react-hooks.md): `useDebouncedCallback`, `useThrottledCallback`, `useLatest`, etc.
 - Deep dive: [Efficiency in React](../deep-dives/react-efficiency.md), [React Fiber from the source code](../deep-dives/react-fiber.md), [Signals](../deep-dives/signals.md), [State management](../deep-dives/state-management.md)
-- [`@chalidade/ui`](/en/toolkit/ui): headless components (compound components, controlled/uncontrolled), starting with Tabs
+- [`@chalidade/ui`](/en/toolkit/ui): headless components (compound components, controlled/uncontrolled): Tabs and Dialog
