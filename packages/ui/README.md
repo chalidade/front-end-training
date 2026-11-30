@@ -16,7 +16,7 @@ import { Tab, TabList, TabPanel, Tabs } from "@chalidade/ui";
 </Tabs>
 ```
 
-- Komponen saat ini: **Tabs**. Dialog, Combobox, dan lainnya menyusul.
+- Komponen saat ini: **Tabs** dan **Dialog** (di atas `<dialog>` + `showModal()`). Combobox dan lainnya menyusul.
 - Panah kiri/kanan (atau atas/bawah untuk `orientation="vertical"`), Home/End, roving tabindex.
 - `activation`: `automatic` (panah langsung memilih) atau `manual` (Enter/Spasi yang memilih).
 - Controlled (`value` + `onValueChange`) atau uncontrolled (`defaultValue`).

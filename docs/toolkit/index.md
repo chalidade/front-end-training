@@ -17,7 +17,7 @@ Toolkit adalah package npm kecil yang lahir dari materi roadmap. Setiap package 
 | [`@chalidade/security-headers`](/toolkit/security-headers) | Preset header keamanan (CSP strict, HSTS, Permissions-Policy) untuk Next.js / Vite / Express | ✅ siap, belum dipublish ke npm |
 | [`@chalidade/http-cache-presets`](/toolkit/http-cache-presets) | Builder dan preset `Cache-Control` (aset ber-hash, HTML, API, data sensitif) | ✅ siap, belum dipublish ke npm |
 | [`@chalidade/eslint-config`](/toolkit/eslint-config) | Flat config ESLint bersama: JS + TS, React Hooks dan type-aware opsional, aman dengan Prettier | ✅ siap, belum dipublish ke npm |
-| [`@chalidade/ui`](/toolkit/ui) | Komponen React aksesibel dan headless sesuai APG: Tabs (Dialog, Combobox, … menyusul) | 🚧 Tabs siap, belum dipublish ke npm |
+| [`@chalidade/ui`](/toolkit/ui) | Komponen React aksesibel dan headless sesuai APG: Tabs, Dialog (Combobox, … menyusul) | 🚧 Tabs dan Dialog siap, belum dipublish ke npm |
 
 ## Prinsip
 
