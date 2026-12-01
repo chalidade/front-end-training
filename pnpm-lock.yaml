@@ -54,6 +54,12 @@ importers:
         specifier: ^2.2.12
         version: 2.2.12(typescript@5.9.3)
 
+  packages/elements:
+    devDependencies:
+      jsdom:
+        specifier: ^25.0.1
+        version: 25.0.1
+
   packages/eslint-config:
     dependencies:
       '@eslint/js':
