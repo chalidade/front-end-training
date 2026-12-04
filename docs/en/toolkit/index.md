@@ -18,6 +18,7 @@ The toolkits are small npm packages that grow out of the roadmap material. Each 
 | [`@chalidade/http-cache-presets`](/en/toolkit/http-cache-presets) | `Cache-Control` builder and presets (hashed assets, HTML, APIs, sensitive data) | ✅ ready, not yet published to npm |
 | [`@chalidade/eslint-config`](/en/toolkit/eslint-config) | Shared ESLint flat config: JS + TS, optional React Hooks and type-aware rules, Prettier-safe | ✅ ready, not yet published to npm |
 | [`@chalidade/ui`](/en/toolkit/ui) | Accessible headless React components following APG: Tabs, Dialog (Combobox, … to follow) | 🚧 Tabs and Dialog ready, not yet published to npm |
+| [`@chalidade/elements`](/en/toolkit/elements) | Dependency-free Web Components for plain HTML (progressive enhancement): `<fet-tabs>` | 🚧 `<fet-tabs>` ready, not yet published to npm |
 
 ## Principles
 

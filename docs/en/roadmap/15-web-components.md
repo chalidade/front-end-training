@@ -54,5 +54,5 @@ frameworks solve.
 
 ## Related toolkit
 
-- (planned) `@chalidade/elements`: Web Component versions of the `@chalidade/ui` components
+- [`@chalidade/elements`](/en/toolkit/elements): Web Component versions of the `@chalidade/ui` components, starting with `<fet-tabs>` (also a reference solution for the Basic practice project above)
 - Deep dive: [The accessibility tree](../deep-dives/accessibility-tree.md) (roles and names for custom elements)

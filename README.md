@@ -63,6 +63,7 @@ dikuasai, dan hasil yang dipublikasikan dalam satu halaman yang bisa dibagikan a
 | [`@chalidade/eslint-config`](packages/eslint-config) | Flat config ESLint bersama: JS + TS, React Hooks dan type-aware opsional, aman dengan Prettier | ✅ siap, belum dipublish |
 | [`@chalidade/learn-theme`](packages/learn-theme) | Tema VitePress untuk situs belajar: Ruang Belajar, komunitas, Bukti Belajar | ✅ dipakai situs ini, belum dipublish |
 | [`@chalidade/ui`](packages/ui) | Komponen React aksesibel dan headless sesuai APG: Tabs, Dialog (Combobox, … menyusul) | 🚧 Tabs dan Dialog siap, belum dipublish |
+| [`@chalidade/elements`](packages/elements) | Web Components tanpa dependensi untuk HTML biasa (progressive enhancement): `<fet-tabs>` | 🚧 `<fet-tabs>` siap, belum dipublish |
 
 > Semua package dipublish di bawah scope npm `@chalidade/*`. Belum ada yang dipublish ke npm.
 
