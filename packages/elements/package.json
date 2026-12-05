@@ -1,7 +1,7 @@
 {
   "name": "@chalidade/elements",
   "version": "0.0.0",
-  "description": "Web Components tanpa dependensi yang menambah perilaku aksesibel ke HTML biasa (progressive enhancement). Dimulai dari <fet-tabs>.",
+  "description": "Web Components tanpa dependensi yang menambah perilaku aksesibel ke HTML biasa (progressive enhancement). Berisi <fet-tabs> dan <fet-rating>.",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,

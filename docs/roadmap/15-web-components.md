@@ -54,5 +54,5 @@ diselesaikan framework.
 
 ## Toolkit terkait
 
-- [`@chalidade/elements`](/toolkit/elements): versi Web Components dari komponen `@chalidade/ui`, dimulai dari `<fet-tabs>` (juga contoh jawaban proyek latihan Dasar di atas)
+- [`@chalidade/elements`](/toolkit/elements): versi Web Components dari komponen `@chalidade/ui`, yaitu `<fet-tabs>` dan `<fet-rating>` (juga contoh jawaban proyek latihan Dasar dan Menengah di atas)
 - Deep dive: [Accessibility tree](../deep-dives/accessibility-tree.md) (role dan nama untuk custom element)
