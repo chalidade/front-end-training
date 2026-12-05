@@ -1,7 +1,11 @@
 # @chalidade/elements
 
 Web Components tanpa dependensi yang menambah perilaku aksesibel ke HTML biasa (progressive
-enhancement). Tanpa shadow DOM: markup dan CSS tetap milikmu.
+enhancement).
+
+## `<fet-tabs>`
+
+Tanpa shadow DOM: markup dan CSS tetap milikmu.
 
 ```html
 <fet-tabs value="akun">
@@ -25,3 +29,25 @@ enhancement). Tanpa shadow DOM: markup dan CSS tetap milikmu.
 - Sekitar 1,2 KB gzip, tanpa dependensi.
 
 Dokumentasi lengkap: https://chalidade.github.io/front-end-training/toolkit/elements
+
+## `<fet-rating>`
+
+Input rating yang ikut form seperti `<input>` biasa, lewat `ElementInternals`
+(form-associated custom element).
+
+```html
+<form>
+  <label for="nilai">Nilai kursus</label>
+  <fet-rating id="nilai" name="nilai" max="5" required></fet-rating>
+</form>
+
+<script type="module">
+  import { defineFetRating } from "@chalidade/elements";
+  defineFetRating();
+</script>
+```
+
+- Ikut `FormData`, `required` (form tidak terkirim kalau kosong), `form.reset()`,
+  `<fieldset disabled>`, dan `<label for>`.
+- `role="slider"` dan `aria-value*` lewat `ElementInternals`, tanpa menulis atribut ke DOM.
+- Panah, Home/End, angka, Backspace untuk mengosongkan, dan event `input`/`change`.
