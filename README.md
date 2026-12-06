@@ -62,7 +62,7 @@ dikuasai, dan hasil yang dipublikasikan dalam satu halaman yang bisa dibagikan a
 | [`@chalidade/http-cache-presets`](packages/http-cache-presets) | Builder dan preset `Cache-Control` (aset ber-hash, HTML, API, data sensitif) | ✅ siap, belum dipublish |
 | [`@chalidade/eslint-config`](packages/eslint-config) | Flat config ESLint bersama: JS + TS, React Hooks dan type-aware opsional, aman dengan Prettier | ✅ siap, belum dipublish |
 | [`@chalidade/learn-theme`](packages/learn-theme) | Tema VitePress untuk situs belajar: Ruang Belajar, komunitas, Bukti Belajar | ✅ dipakai situs ini, belum dipublish |
-| [`@chalidade/ui`](packages/ui) | Komponen React aksesibel dan headless sesuai APG: Tabs, Dialog (Combobox, … menyusul) | 🚧 Tabs dan Dialog siap, belum dipublish |
+| [`@chalidade/ui`](packages/ui) | Komponen React aksesibel dan headless sesuai APG: Tabs, Dialog, Combobox (Menu, … menyusul) | 🚧 Tabs, Dialog, dan Combobox siap, belum dipublish |
 | [`@chalidade/elements`](packages/elements) | Web Components tanpa dependensi untuk HTML biasa (progressive enhancement): `<fet-tabs>`, `<fet-rating>` | 🚧 `<fet-tabs>` dan `<fet-rating>` siap, belum dipublish |
 
 > Semua package dipublish di bawah scope npm `@chalidade/*`. Belum ada yang dipublish ke npm.

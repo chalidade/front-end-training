@@ -2,8 +2,8 @@
 
 Komponen React yang aksesibel dan *headless*: paket ini mengurus struktur, ARIA, fokus, dan
 keyboard sesuai [WAI-ARIA Authoring Practices (APG)](https://www.w3.org/WAI/ARIA/apg/), sedangkan
-tampilannya sepenuhnya milikmu. Komponen yang sudah ada: **[Tabs](#tabs)** dan **[Dialog](#dialog)**.
-Komponen lain (Combobox, Menu, …) akan menyusul satu per satu.
+tampilannya sepenuhnya milikmu. Komponen yang sudah ada: **[Tabs](#tabs)**, **[Dialog](#dialog)**, dan
+**[Combobox](#combobox)**. Komponen lain (Menu, …) akan menyusul satu per satu.
 
 ```bash
 pnpm add @chalidade/ui
@@ -216,6 +216,93 @@ Yang bisa dibaca dari sini:
 - **Hanya dialog modal.** Dialog non-modal (`show()`) jarang dibutuhkan dan punya aturan fokus yang
   berbeda.
 
+## Combobox
+
+Input teks dengan daftar saran, sesuai pola
+[APG Editable Combobox With List Autocomplete](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-autocomplete-list/).
+Komponen ini **tidak memfilter sendiri**: kamu memegang teks input dan merender opsi yang cocok,
+jadi filter lokal, fuzzy search, dan request ke server diperlakukan sama.
+
+```tsx
+import { Combobox, ComboboxInput, ComboboxLabel, ComboboxListbox, ComboboxOption } from "@chalidade/ui";
+
+const [text, setText] = useState("");
+const [kota, setKota] = useState<string | null>(null);
+const cocok = KOTA.filter((k) => k.nama.toLowerCase().includes(text.toLowerCase()));
+
+<Combobox inputValue={text} onInputValueChange={setText} value={kota} onValueChange={setKota}>
+  <ComboboxLabel>Kota</ComboboxLabel>
+  <ComboboxInput />
+  <ComboboxListbox>
+    {cocok.map((k) => (
+      <ComboboxOption key={k.id} value={k.id} disabled={k.tutup}>{k.nama}</ComboboxOption>
+    ))}
+  </ComboboxListbox>
+</Combobox>
+```
+
+| Prop | Default | Arti |
+| --- | --- | --- |
+| `value` / `onValueChange` | | opsi terpilih (controlled), `null` kalau belum ada |
+| `defaultValue` | `null` | opsi terpilih pertama kali (uncontrolled) |
+| `inputValue` / `onInputValueChange` | | teks di input, dipakai untuk memfilter |
+| `defaultInputValue` | `""` | teks awal (uncontrolled), biasanya label dari `defaultValue` |
+| `ComboboxOption` `value`, `label`, `disabled` | | `label` adalah teks yang masuk ke input saat dipilih (default: teks isi opsi) |
+
+| Tombol | Perilaku |
+| --- | --- |
+| mengetik | membuka daftar tanpa opsi aktif (pemilihan manual) |
+| <kbd>↓</kbd> / <kbd>↑</kbd> | membuka daftar, lalu opsi berikutnya / sebelumnya, berputar, melewati yang disabled |
+| <kbd>Alt</kbd>+<kbd>↓</kbd> / <kbd>Alt</kbd>+<kbd>↑</kbd> | membuka tanpa mengaktifkan opsi / menutup |
+| <kbd>Enter</kbd> | memilih opsi aktif. Tanpa opsi aktif, Enter tetap mengirim form seperti biasa |
+| <kbd>Escape</kbd> | menutup daftar dan mengembalikan teks; kalau sudah tertutup, mengosongkan |
+| <kbd>Tab</kbd> / blur | menutup daftar dan mengembalikan teks ke pilihan terakhir |
+
+Styling: `[role="option"][data-active]` untuk opsi aktif, `[data-state="selected"]` untuk yang
+terpilih, `[data-disabled]`, dan `data-state="open" | "closed"` di input dan listbox.
+
+### Eksperimen: keyboard dan pohon aksesibilitas di Chromium
+
+Daftar enam kota (Bekasi disabled), difilter dengan `includes`, di Chromium lewat Playwright:
+
+```text
+Tab            fokus=combobox teks="" expanded=false aktif=- dipilih=- submit=0
+ketik b        fokus=combobox teks="b" expanded=true aktif=- dipilih=- submit=0
+  opsi: Bandung,Bekasi,Bogor,Surabaya
+ArrowDown      fokus=combobox teks="b" expanded=true aktif=Bandung dipilih=- submit=0
+  AX: combobox "Kota" expanded=true autocomplete=list activedescendant=option "Bandung" | listbox "Kota"
+ArrowDown      fokus=combobox teks="b" expanded=true aktif=Bogor dipilih=- submit=0
+ArrowDown      fokus=combobox teks="b" expanded=true aktif=Surabaya dipilih=- submit=0
+Enter          fokus=combobox teks="Surabaya" expanded=false aktif=- dipilih=surabaya submit=0
+Enter lagi     fokus=combobox teks="Surabaya" expanded=false aktif=- dipilih=surabaya submit=1
+ketik sem      fokus=combobox teks="sem" expanded=true aktif=- dipilih=surabaya submit=1
+Escape         fokus=combobox teks="Surabaya" expanded=false aktif=- dipilih=surabaya submit=1
+Escape lagi    fokus=combobox teks="" expanded=false aktif=- dipilih=- submit=1
+klik Surabaya  fokus=combobox teks="Surabaya" expanded=false aktif=- dipilih=surabaya submit=1
+```
+
+Yang bisa dibaca dari sini:
+
+- **Fokus DOM tidak pernah meninggalkan input** (`fokus=combobox` di setiap baris). Opsi "aktif"
+  hanya ditunjuk lewat `aria-activedescendant`, dan pohon aksesibilitas Chromium mengikutinya
+  sampai ke `option "Bandung"`. Itulah yang dibacakan pembaca layar.
+- **Bekasi dilewati** karena disabled, dan "Surabaya" ikut karena filternya `includes`, bukan
+  `startsWith`. Filter sepenuhnya milikmu.
+- **Enter pertama memilih, Enter kedua mengirim form.** Tanpa `preventDefault()` saat memilih,
+  memilih kota dengan Enter langsung mengirim form, salah satu bug combobox yang paling sering.
+- **Escape dua tahap**: pertama mengembalikan teks "sem" ke pilihan terakhir, kedua mengosongkan.
+
+Ukuran contoh ini (Combobox + React 19, minified): gzip 70.845 byte.
+
+### Keputusan desain
+
+- **Pilihan harus dari daftar.** Teks yang tidak berakhir dengan memilih opsi dikembalikan ke
+  label pilihan terakhir saat blur atau Escape. Combobox yang menerima teks bebas punya aturan
+  berbeda dan bisa ditambahkan sebagai opsi nanti.
+- **Urutan opsi dibaca dari DOM** saat tombol ditekan, bukan dari daftar yang didaftarkan lewat
+  context. Opsi yang datang dari request async langsung ikut tanpa langkah tambahan.
+- **`mousedown` pada opsi di-`preventDefault()`** supaya input tidak blur sebelum klik tercatat.
+
 ## Konsep terkait
 
 [02 HTML](/roadmap/02-html) (semantik, ARIA, keyboard),
@@ -231,4 +318,7 @@ lalu jawab sebelum melihat test-nya. Kenapa tab yang aktif, bukan tab pertama, y
 Tambahkan dukungan `dir="rtl"`, lalu tulis test-nya. Untuk
 [`Dialog.tsx`](https://github.com/chalidade/front-end-training/blob/main/packages/ui/src/Dialog.tsx):
 kenapa event `cancel` di-`preventDefault()`? Apa yang terjadi kalau tombol pemicu sudah hilang dari
-DOM saat dialog ditutup?
+DOM saat dialog ditutup? Untuk
+[`Combobox.tsx`](https://github.com/chalidade/front-end-training/blob/main/packages/ui/src/Combobox.tsx):
+kenapa fokus tetap di input dan opsi ditunjuk lewat `aria-activedescendant`, bukan difokus
+langsung? Apa yang rusak kalau `mousedown` pada opsi tidak di-`preventDefault()`?

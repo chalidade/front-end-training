@@ -2,8 +2,8 @@
 
 Accessible, *headless* React components: this package handles structure, ARIA, focus, and
 keyboard following the [WAI-ARIA Authoring Practices (APG)](https://www.w3.org/WAI/ARIA/apg/),
-while the look is entirely yours. Available so far: **[Tabs](#tabs)** and **[Dialog](#dialog)**.
-Other components (Combobox, Menu, …) will follow one at a time.
+while the look is entirely yours. Available so far: **[Tabs](#tabs)**, **[Dialog](#dialog)**, and
+**[Combobox](#combobox)**. Other components (Menu, …) will follow one at a time.
 
 ```bash
 pnpm add @chalidade/ui
@@ -216,6 +216,97 @@ klik backdrop open=false fokus=button:Hapus proyek
   was focused when the dialog opened.
 - **Modal only.** Non-modal dialogs (`show()`) are rarely needed and have different focus rules.
 
+## Combobox
+
+A text input with a suggestion list, following the
+[APG Editable Combobox With List Autocomplete](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-autocomplete-list/)
+pattern. The component **doesn't filter by itself**: you own the input text and render the
+matching options, so local filtering, fuzzy search, and server requests all work the same way.
+
+```tsx
+import { Combobox, ComboboxInput, ComboboxLabel, ComboboxListbox, ComboboxOption } from "@chalidade/ui";
+
+const [text, setText] = useState("");
+const [city, setCity] = useState<string | null>(null);
+const matches = CITIES.filter((c) => c.name.toLowerCase().includes(text.toLowerCase()));
+
+<Combobox inputValue={text} onInputValueChange={setText} value={city} onValueChange={setCity}>
+  <ComboboxLabel>City</ComboboxLabel>
+  <ComboboxInput />
+  <ComboboxListbox>
+    {matches.map((c) => (
+      <ComboboxOption key={c.id} value={c.id} disabled={c.closed}>{c.name}</ComboboxOption>
+    ))}
+  </ComboboxListbox>
+</Combobox>
+```
+
+| Prop | Default | Meaning |
+| --- | --- | --- |
+| `value` / `onValueChange` | | the selected option (controlled), `null` when none |
+| `defaultValue` | `null` | the initially selected option (uncontrolled) |
+| `inputValue` / `onInputValueChange` | | the input text, used for filtering |
+| `defaultInputValue` | `""` | the initial text (uncontrolled), usually the label of `defaultValue` |
+| `ComboboxOption` `value`, `label`, `disabled` | | `label` is the text put into the input on selection (default: the option's text) |
+
+| Key | Behaviour |
+| --- | --- |
+| typing | opens the list with no active option (manual selection) |
+| <kbd>↓</kbd> / <kbd>↑</kbd> | opens the list, then next / previous option, wrapping, skipping disabled ones |
+| <kbd>Alt</kbd>+<kbd>↓</kbd> / <kbd>Alt</kbd>+<kbd>↑</kbd> | opens without activating an option / closes |
+| <kbd>Enter</kbd> | selects the active option. With no active option, Enter submits the form as usual |
+| <kbd>Escape</kbd> | closes the list and restores the text; when already closed, clears it |
+| <kbd>Tab</kbd> / blur | closes the list and restores the text to the last selection |
+
+Styling: `[role="option"][data-active]` for the active option, `[data-state="selected"]` for the
+selected one, `[data-disabled]`, and `data-state="open" | "closed"` on the input and listbox.
+
+### Experiment: keyboard and accessibility tree in Chromium
+
+A list of six Indonesian cities (Bekasi disabled), filtered with `includes`, in Chromium through
+Playwright:
+
+```text
+Tab            fokus=combobox teks="" expanded=false aktif=- dipilih=- submit=0
+ketik b        fokus=combobox teks="b" expanded=true aktif=- dipilih=- submit=0
+  opsi: Bandung,Bekasi,Bogor,Surabaya
+ArrowDown      fokus=combobox teks="b" expanded=true aktif=Bandung dipilih=- submit=0
+  AX: combobox "Kota" expanded=true autocomplete=list activedescendant=option "Bandung" | listbox "Kota"
+ArrowDown      fokus=combobox teks="b" expanded=true aktif=Bogor dipilih=- submit=0
+ArrowDown      fokus=combobox teks="b" expanded=true aktif=Surabaya dipilih=- submit=0
+Enter          fokus=combobox teks="Surabaya" expanded=false aktif=- dipilih=surabaya submit=0
+Enter lagi     fokus=combobox teks="Surabaya" expanded=false aktif=- dipilih=surabaya submit=1
+ketik sem      fokus=combobox teks="sem" expanded=true aktif=- dipilih=surabaya submit=1
+Escape         fokus=combobox teks="Surabaya" expanded=false aktif=- dipilih=surabaya submit=1
+Escape lagi    fokus=combobox teks="" expanded=false aktif=- dipilih=- submit=1
+klik Surabaya  fokus=combobox teks="Surabaya" expanded=false aktif=- dipilih=surabaya submit=1
+```
+
+(`fokus` = focus, `teks` = text, `aktif` = active, `dipilih` = selected, `ketik` = type, `lagi` =
+again, `klik` = click.) What this shows:
+
+- **DOM focus never leaves the input** (`fokus=combobox` on every line). The "active" option is
+  only pointed to through `aria-activedescendant`, and Chromium's accessibility tree follows it to
+  `option "Bandung"`. That's what a screen reader announces.
+- **Bekasi is skipped** because it's disabled, and "Surabaya" shows up because the filter is
+  `includes`, not `startsWith`. Filtering is entirely yours.
+- **The first Enter selects, the second submits the form.** Without `preventDefault()` on
+  selection, picking a city with Enter would submit the form right away, one of the most common
+  combobox bugs.
+- **Two-step Escape**: the first restores the text "sem" to the last selection, the second clears it.
+
+Size of this example (Combobox + React 19, minified): gzip 70,845 bytes.
+
+### Design decisions
+
+- **The choice must come from the list.** Text that doesn't end in selecting an option is restored
+  to the last selected label on blur or Escape. A combobox that accepts free text has different
+  rules and could be added as an option later.
+- **Option order is read from the DOM** when a key is pressed, not from a list registered through
+  context. Options that arrive from an async request work with no extra step.
+- **`mousedown` on an option is `preventDefault()`ed** so the input doesn't blur before the click
+  registers.
+
 ## Related concepts
 
 [02 HTML](/en/roadmap/02-html) (semantics, ARIA, keyboard),
@@ -231,4 +322,7 @@ then answer these before looking at the tests. Why does the active tab, not the 
 `dir="rtl"` support, then write its tests. For
 [`Dialog.tsx`](https://github.com/chalidade/front-end-training/blob/main/packages/ui/src/Dialog.tsx):
 why is the `cancel` event `preventDefault()`ed? What happens if the trigger button is gone from the
-DOM when the dialog closes?
+DOM when the dialog closes? For
+[`Combobox.tsx`](https://github.com/chalidade/front-end-training/blob/main/packages/ui/src/Combobox.tsx):
+why does focus stay in the input with options pointed to through `aria-activedescendant`, instead
+of focusing them directly? What breaks if `mousedown` on an option isn't `preventDefault()`ed?
