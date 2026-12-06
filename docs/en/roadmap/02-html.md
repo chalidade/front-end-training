@@ -70,6 +70,6 @@ keyboard) without any JavaScript.
 
 ## Related toolkit
 
-- [`@chalidade/ui`](/en/toolkit/ui): headless components following APG patterns: Tabs and Dialog (more to follow)
+- [`@chalidade/ui`](/en/toolkit/ui): headless components following APG patterns: Tabs, Dialog, and Combobox (more to follow)
 - Deep dive: [The accessibility tree & how screen readers work](../deep-dives/accessibility-tree.md)
 - Deep dive: [Internationalization (i18n)](../deep-dives/i18n.md): `lang`, `dir`, `Intl`
