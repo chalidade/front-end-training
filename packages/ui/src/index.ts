@@ -10,3 +10,5 @@ export type {
   ComboboxOptionProps,
   ComboboxProps,
 } from "./Combobox";
+export { Menu, MenuButton, MenuItem, MenuList } from "./Menu";
+export type { MenuButtonProps, MenuItemProps, MenuListProps, MenuProps } from "./Menu";
