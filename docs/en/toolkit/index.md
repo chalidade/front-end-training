@@ -17,7 +17,7 @@ The toolkits are small npm packages that grow out of the roadmap material. Each 
 | [`@chalidade/security-headers`](/en/toolkit/security-headers) | Security header presets (strict CSP, HSTS, Permissions-Policy) for Next.js / Vite / Express | ✅ ready, not yet published to npm |
 | [`@chalidade/http-cache-presets`](/en/toolkit/http-cache-presets) | `Cache-Control` builder and presets (hashed assets, HTML, APIs, sensitive data) | ✅ ready, not yet published to npm |
 | [`@chalidade/eslint-config`](/en/toolkit/eslint-config) | Shared ESLint flat config: JS + TS, optional React Hooks and type-aware rules, Prettier-safe | ✅ ready, not yet published to npm |
-| [`@chalidade/ui`](/en/toolkit/ui) | Accessible headless React components following APG: Tabs, Dialog, Combobox (Menu, … to follow) | 🚧 Tabs, Dialog, and Combobox ready, not yet published to npm |
+| [`@chalidade/ui`](/en/toolkit/ui) | Accessible headless React components following APG: Tabs, Dialog, Combobox, Menu | 🚧 Tabs, Dialog, Combobox, and Menu ready, not yet published to npm |
 | [`@chalidade/elements`](/en/toolkit/elements) | Dependency-free Web Components for plain HTML (progressive enhancement): `<fet-tabs>`, `<fet-rating>` | 🚧 `<fet-tabs>` and `<fet-rating>` ready, not yet published to npm |
 
 ## Principles

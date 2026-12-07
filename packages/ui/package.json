@@ -1,7 +1,7 @@
 {
   "name": "@chalidade/ui",
   "version": "0.0.0",
-  "description": "Komponen React aksesibel dan headless yang mengikuti pola WAI-ARIA APG. Berisi Tabs, Dialog, dan Combobox.",
+  "description": "Komponen React aksesibel dan headless yang mengikuti pola WAI-ARIA APG. Berisi Tabs, Dialog, Combobox, dan Menu.",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,

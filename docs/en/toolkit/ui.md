@@ -2,8 +2,8 @@
 
 Accessible, *headless* React components: this package handles structure, ARIA, focus, and
 keyboard following the [WAI-ARIA Authoring Practices (APG)](https://www.w3.org/WAI/ARIA/apg/),
-while the look is entirely yours. Available so far: **[Tabs](#tabs)**, **[Dialog](#dialog)**, and
-**[Combobox](#combobox)**. Other components (Menu, …) will follow one at a time.
+while the look is entirely yours. Available so far: **[Tabs](#tabs)**, **[Dialog](#dialog)**,
+**[Combobox](#combobox)**, and **[Menu](#menu)**. Other components will follow one at a time.
 
 ```bash
 pnpm add @chalidade/ui
@@ -307,6 +307,86 @@ Size of this example (Combobox + React 19, minified): gzip 70,845 bytes.
 - **`mousedown` on an option is `preventDefault()`ed** so the input doesn't blur before the click
   registers.
 
+## Menu
+
+A button that opens a list of **actions**, following the [APG Menu Button](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/)
+pattern. For a list of navigation links, use plain `<nav>` and `<a>`: `role="menu"` changes how
+screen readers and the keyboard behave, and doesn't suit site navigation.
+
+```tsx
+import { Menu, MenuButton, MenuItem, MenuList } from "@chalidade/ui";
+
+<Menu>
+  <MenuButton>Actions</MenuButton>
+  <MenuList>
+    <MenuItem onSelect={rename}>Rename</MenuItem>
+    <MenuItem disabled>Archive</MenuItem>
+    <MenuItem onSelect={remove}>Delete</MenuItem>
+  </MenuList>
+</Menu>
+```
+
+| Prop | Default | Meaning |
+| --- | --- | --- |
+| `Menu` `open` / `onOpenChange` / `defaultOpen` | `false` | usually unnecessary: Menu manages itself |
+| `MenuItem` `onSelect(event)` | | click, Enter, or Space. `event.preventDefault()` keeps the menu open (for example for a checkbox item) |
+| `MenuItem` `disabled` | `false` | still focusable so users know the item exists, but can't be selected |
+
+| Key | Behaviour |
+| --- | --- |
+| <kbd>Enter</kbd> / <kbd>Space</kbd> / <kbd>↓</kbd> on the button | opens and focuses the first item |
+| <kbd>↑</kbd> on the button | opens and focuses the last item |
+| <kbd>↓</kbd> / <kbd>↑</kbd> / <kbd>Home</kbd> / <kbd>End</kbd> | moves between items, wrapping at the ends |
+| a letter | the next item starting with that letter (type-ahead) |
+| <kbd>Enter</kbd> / <kbd>Space</kbd> on an item | selects, closes, focus returns to the button |
+| <kbd>Escape</kbd> | closes, focus returns to the button |
+| <kbd>Tab</kbd> / click outside | closes, focus continues to where it was going |
+
+Styling: `[role="menu"]`, `[role="menuitem"]:focus` for the current item (hover also moves
+focus), `[data-disabled]`, and `data-state="open" | "closed"` on the button and menu.
+
+### Combobox or Menu?
+
+Both open a list, but focus works differently. In a **Combobox**, focus stays in the input because
+the user is still typing, and the active option is pointed to through `aria-activedescendant`. In a
+**Menu**, nothing is typed, so DOM focus really moves to the items (roving focus). As a result, the
+menu has to return focus to the button itself when it's closed with Escape or an item is selected.
+
+### Experiment: keyboard and accessibility tree in Chromium
+
+An "Aksi" (Actions) menu with four items (Arsipkan/Archive disabled), followed by a "Sesudah"
+(After) button, in Chromium through Playwright:
+
+```text
+Tab              fokus=button:Aksi expanded=false dipilih=-
+Enter            fokus=menuitem:Ubah nama expanded=true dipilih=-
+  AX: menu "Aksi" → Ubah nama, Arsipkan [disabled], Duplikat, Hapus
+ArrowDown        fokus=menuitem:Arsipkan expanded=true dipilih=-
+Enter (disabled) fokus=menuitem:Arsipkan expanded=true dipilih=-
+h                fokus=menuitem:Hapus expanded=true dipilih=-
+Spasi            fokus=button:Aksi expanded=false dipilih=Hapus
+Spasi (tombol)   fokus=menuitem:Ubah nama expanded=true dipilih=Hapus
+d                fokus=menuitem:Duplikat expanded=true dipilih=Hapus
+Escape           fokus=button:Aksi expanded=false dipilih=Hapus
+ArrowUp          fokus=menuitem:Hapus expanded=true dipilih=Hapus
+Tab              fokus=button:Sesudah expanded=false dipilih=Hapus
+klik luar        fokus=button:Sesudah expanded=false dipilih=Hapus
+```
+
+(`fokus` = focus, `dipilih` = selected, `Spasi` = Space, `tombol` = button, `klik luar` = click
+outside. Items: Ubah nama = Rename, Arsipkan = Archive, Duplikat = Duplicate, Hapus = Delete.) What
+this shows:
+
+- **The menu is named by its button** (`menu "Aksi"`), and the disabled item stays in the
+  accessibility tree marked `disabled`. Screen reader users know the action exists, it's just
+  unavailable right now.
+- **Enter on a disabled item does nothing**, and the menu stays open.
+- **Type-ahead**: `h` from "Arsipkan" jumps straight to "Hapus", `d` from "Ubah nama" to "Duplikat".
+- **Escape and selecting an item return focus to the button**, while Tab and clicking outside
+  don't pull focus back.
+
+Size of this example (Menu + React 19, minified): gzip 70,483 bytes.
+
 ## Related concepts
 
 [02 HTML](/en/roadmap/02-html) (semantics, ARIA, keyboard),
@@ -325,4 +405,7 @@ why is the `cancel` event `preventDefault()`ed? What happens if the trigger butt
 DOM when the dialog closes? For
 [`Combobox.tsx`](https://github.com/chalidade/front-end-training/blob/main/packages/ui/src/Combobox.tsx):
 why does focus stay in the input with options pointed to through `aria-activedescendant`, instead
-of focusing them directly? What breaks if `mousedown` on an option isn't `preventDefault()`ed?
+of focusing them directly? What breaks if `mousedown` on an option isn't `preventDefault()`ed? For
+[`Menu.tsx`](https://github.com/chalidade/front-end-training/blob/main/packages/ui/src/Menu.tsx):
+why is the item to focus kept in a ref and only focused in `useEffect`, instead of right when the
+button is pressed? Add a `MenuItemCheckbox` (`role="menuitemcheckbox"`) with its tests.

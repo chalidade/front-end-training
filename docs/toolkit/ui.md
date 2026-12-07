@@ -2,8 +2,8 @@
 
 Komponen React yang aksesibel dan *headless*: paket ini mengurus struktur, ARIA, fokus, dan
 keyboard sesuai [WAI-ARIA Authoring Practices (APG)](https://www.w3.org/WAI/ARIA/apg/), sedangkan
-tampilannya sepenuhnya milikmu. Komponen yang sudah ada: **[Tabs](#tabs)**, **[Dialog](#dialog)**, dan
-**[Combobox](#combobox)**. Komponen lain (Menu, …) akan menyusul satu per satu.
+tampilannya sepenuhnya milikmu. Komponen yang sudah ada: **[Tabs](#tabs)**, **[Dialog](#dialog)**,
+**[Combobox](#combobox)**, dan **[Menu](#menu)**. Komponen lain akan menyusul satu per satu.
 
 ```bash
 pnpm add @chalidade/ui
@@ -303,6 +303,84 @@ Ukuran contoh ini (Combobox + React 19, minified): gzip 70.845 byte.
   context. Opsi yang datang dari request async langsung ikut tanpa langkah tambahan.
 - **`mousedown` pada opsi di-`preventDefault()`** supaya input tidak blur sebelum klik tercatat.
 
+## Menu
+
+Tombol yang membuka daftar **aksi**, sesuai pola [APG Menu Button](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/).
+Untuk daftar tautan navigasi, pakai `<nav>` dan `<a>` biasa: `role="menu"` mengubah cara pembaca
+layar dan keyboard bekerja, dan tidak cocok untuk navigasi situs.
+
+```tsx
+import { Menu, MenuButton, MenuItem, MenuList } from "@chalidade/ui";
+
+<Menu>
+  <MenuButton>Aksi</MenuButton>
+  <MenuList>
+    <MenuItem onSelect={ubahNama}>Ubah nama</MenuItem>
+    <MenuItem disabled>Arsipkan</MenuItem>
+    <MenuItem onSelect={hapus}>Hapus</MenuItem>
+  </MenuList>
+</Menu>
+```
+
+| Prop | Default | Arti |
+| --- | --- | --- |
+| `Menu` `open` / `onOpenChange` / `defaultOpen` | `false` | biasanya tidak perlu: Menu mengatur dirinya sendiri |
+| `MenuItem` `onSelect(event)` | | klik, Enter, atau Spasi. `event.preventDefault()` membuat menu tetap terbuka (misalnya untuk item centang) |
+| `MenuItem` `disabled` | `false` | tetap bisa difokus supaya pengguna tahu item itu ada, tapi tidak bisa dipilih |
+
+| Tombol | Perilaku |
+| --- | --- |
+| <kbd>Enter</kbd> / <kbd>Spasi</kbd> / <kbd>↓</kbd> di tombol | membuka dan memfokus item pertama |
+| <kbd>↑</kbd> di tombol | membuka dan memfokus item terakhir |
+| <kbd>↓</kbd> / <kbd>↑</kbd> / <kbd>Home</kbd> / <kbd>End</kbd> | pindah item, berputar di ujung |
+| huruf | item berikutnya yang diawali huruf itu (type-ahead) |
+| <kbd>Enter</kbd> / <kbd>Spasi</kbd> di item | memilih, menutup, fokus kembali ke tombol |
+| <kbd>Escape</kbd> | menutup, fokus kembali ke tombol |
+| <kbd>Tab</kbd> / klik di luar | menutup, fokus lanjut ke tempat yang dituju |
+
+Styling: `[role="menu"]`, `[role="menuitem"]:focus` untuk item yang sedang ditunjuk (hover juga
+memindah fokus), `[data-disabled]`, dan `data-state="open" | "closed"` di tombol dan menu.
+
+### Combobox atau Menu?
+
+Keduanya membuka daftar, tapi fokusnya berbeda. Di **Combobox**, fokus tetap di input karena
+pengguna masih mengetik, dan opsi aktif ditunjuk lewat `aria-activedescendant`. Di **Menu**, tidak
+ada yang diketik, jadi fokus DOM benar-benar pindah ke item (roving focus). Akibatnya, menu harus
+mengembalikan fokus ke tombol sendiri saat ditutup dengan Escape atau saat item dipilih.
+
+### Eksperimen: keyboard dan pohon aksesibilitas di Chromium
+
+Menu "Aksi" dengan empat item (Arsipkan disabled), lalu tombol "Sesudah", di Chromium lewat
+Playwright:
+
+```text
+Tab              fokus=button:Aksi expanded=false dipilih=-
+Enter            fokus=menuitem:Ubah nama expanded=true dipilih=-
+  AX: menu "Aksi" → Ubah nama, Arsipkan [disabled], Duplikat, Hapus
+ArrowDown        fokus=menuitem:Arsipkan expanded=true dipilih=-
+Enter (disabled) fokus=menuitem:Arsipkan expanded=true dipilih=-
+h                fokus=menuitem:Hapus expanded=true dipilih=-
+Spasi            fokus=button:Aksi expanded=false dipilih=Hapus
+Spasi (tombol)   fokus=menuitem:Ubah nama expanded=true dipilih=Hapus
+d                fokus=menuitem:Duplikat expanded=true dipilih=Hapus
+Escape           fokus=button:Aksi expanded=false dipilih=Hapus
+ArrowUp          fokus=menuitem:Hapus expanded=true dipilih=Hapus
+Tab              fokus=button:Sesudah expanded=false dipilih=Hapus
+klik luar        fokus=button:Sesudah expanded=false dipilih=Hapus
+```
+
+Yang bisa dibaca dari sini:
+
+- **Menu diberi nama oleh tombolnya** (`menu "Aksi"`), dan item disabled tetap ada di pohon
+  aksesibilitas dengan status `disabled`. Pengguna pembaca layar tahu aksi itu ada, hanya sedang
+  tidak tersedia.
+- **Enter pada item disabled tidak melakukan apa-apa**, menu tetap terbuka.
+- **Type-ahead**: `h` dari "Arsipkan" langsung ke "Hapus", `d` dari "Ubah nama" ke "Duplikat".
+- **Escape dan pilih item mengembalikan fokus ke tombol**, sedangkan Tab dan klik di luar tidak
+  menarik fokus kembali.
+
+Ukuran contoh ini (Menu + React 19, minified): gzip 70.483 byte.
+
 ## Konsep terkait
 
 [02 HTML](/roadmap/02-html) (semantik, ARIA, keyboard),
@@ -321,4 +399,7 @@ kenapa event `cancel` di-`preventDefault()`? Apa yang terjadi kalau tombol pemic
 DOM saat dialog ditutup? Untuk
 [`Combobox.tsx`](https://github.com/chalidade/front-end-training/blob/main/packages/ui/src/Combobox.tsx):
 kenapa fokus tetap di input dan opsi ditunjuk lewat `aria-activedescendant`, bukan difokus
-langsung? Apa yang rusak kalau `mousedown` pada opsi tidak di-`preventDefault()`?
+langsung? Apa yang rusak kalau `mousedown` pada opsi tidak di-`preventDefault()`? Untuk
+[`Menu.tsx`](https://github.com/chalidade/front-end-training/blob/main/packages/ui/src/Menu.tsx):
+kenapa item tujuan fokus disimpan di ref dan baru difokus di `useEffect`, bukan langsung saat
+tombol ditekan? Tambahkan `MenuItemCheckbox` (`role="menuitemcheckbox"`) lengkap dengan test-nya.
