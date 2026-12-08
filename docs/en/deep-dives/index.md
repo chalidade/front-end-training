@@ -20,6 +20,7 @@ usually just use, with experiments you can run yourself.
 | [Micro-frontends](micro-frontend.md): when and when not | ✅ | 09, 18 |
 | [Front-end observability](observability.md): error tracking, RUM, tracing | ✅ | 16 |
 | [Internationalization (i18n)](i18n.md): `Intl`, plural rules, RTL | ✅ | 02, 03 |
+| [Git from the inside](git-internals.md): objects, refs, the index, packfiles | ✅ | 05 |
 
 Every deep dive follows this format: **opening question → mental model → detailed mechanism →
 experiments → practical implications → primary sources.**
