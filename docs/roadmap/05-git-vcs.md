@@ -60,3 +60,4 @@ terasa menakutkan.
 ## Toolkit terkait
 
 - Repo ini sendiri memakai changesets untuk versioning package
+- Deep dive: [Git dari dalam](../deep-dives/git-internals.md): objek, ref, index, packfile, dan rename, dengan eksperimen sungguhan

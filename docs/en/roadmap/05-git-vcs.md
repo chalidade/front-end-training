@@ -59,3 +59,4 @@ Almost every developer can `commit` and `push`, but panics at a rebase conflict,
 ## Related toolkit
 
 - This repo itself uses changesets to version its packages
+- Deep dive: [Git from the inside](../deep-dives/git-internals.md): objects, refs, the index, packfiles, and renames, with real experiments
