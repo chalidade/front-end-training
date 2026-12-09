@@ -21,6 +21,7 @@ biasanya hanya dipakai, dengan eksperimen yang bisa dijalankan sendiri.
 | [Observability front-end](observability.md): error tracking, RUM, tracing | ✅ | 16 |
 | [Internationalization (i18n)](i18n.md): `Intl`, plural rules, RTL | ✅ | 02, 03 |
 | [Git dari dalam](git-internals.md): objek, ref, index, packfile | ✅ | 05 |
+| [jsdom vs browser sungguhan](jsdom-vs-browser.md): apa yang bisa dibuktikan test | ✅ | 11, 02 |
 
 Format setiap deep dive: **pertanyaan pembuka → model mental → mekanisme detail → eksperimen →
 implikasi praktis → sumber primer.**
