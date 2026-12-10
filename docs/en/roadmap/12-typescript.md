@@ -61,3 +61,4 @@ library's API feels "magical" to its users.
 ## Related toolkit
 
 - Every package in this repo is written in strict TS. See [`tsconfig.base.json`](https://github.com/chalidade/front-end-training/blob/main/tsconfig.base.json)
+- Deep dive: [The TypeScript type system](../deep-dives/typescript-type-system.md): structural typing, type erasure, soundness holes, and type checker cost, with experiments
