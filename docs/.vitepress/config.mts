@@ -57,6 +57,7 @@ function sidebar(lang: "id" | "en"): DefaultTheme.Sidebar {
           { text: "Internationalization (i18n)", link: `${p}/deep-dives/i18n` },
           { text: t("Git dari dalam", "Git from the inside"), link: `${p}/deep-dives/git-internals` },
           { text: t("jsdom vs browser sungguhan", "jsdom vs a real browser"), link: `${p}/deep-dives/jsdom-vs-browser` },
+          { text: t("Type system TypeScript", "TypeScript type system"), link: `${p}/deep-dives/typescript-type-system` },
         ],
       },
     ],
