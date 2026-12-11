@@ -23,6 +23,7 @@ usually just use, with experiments you can run yourself.
 | [Git from the inside](git-internals.md): objects, refs, the index, packfiles | ✅ | 05 |
 | [jsdom vs a real browser](jsdom-vs-browser.md): what tests can prove | ✅ | 11, 02 |
 | [The TypeScript type system](typescript-type-system.md): structural typing, erasure, soundness holes | ✅ | 12 |
+| [The same-origin policy and CORS](same-origin-cors.md): preflight, credentials, `SameSite` | ✅ | 13, 14 |
 
 Every deep dive follows this format: **opening question → mental model → detailed mechanism →
 experiments → practical implications → primary sources.**
