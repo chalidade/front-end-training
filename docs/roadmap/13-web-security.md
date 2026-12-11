@@ -59,3 +59,4 @@ penuh ke halaman. Banyak kebocoran data bermula dari keputusan front-end yang te
 ## Toolkit terkait
 
 - [`@chalidade/security-headers`](/toolkit/security-headers): preset header (CSP strict ber-nonce, HSTS, Permissions-Policy) untuk Next.js / Vite / Express
+- Deep dive: [Same-origin policy dan CORS](../deep-dives/same-origin-cors.md): simple request vs preflight, credentials, dan `SameSite`, dengan eksperimen dua origin di Chromium

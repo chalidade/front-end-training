@@ -23,6 +23,7 @@ biasanya hanya dipakai, dengan eksperimen yang bisa dijalankan sendiri.
 | [Git dari dalam](git-internals.md): objek, ref, index, packfile | ✅ | 05 |
 | [jsdom vs browser sungguhan](jsdom-vs-browser.md): apa yang bisa dibuktikan test | ✅ | 11, 02 |
 | [Type system TypeScript](typescript-type-system.md): structural typing, erasure, celah soundness | ✅ | 12 |
+| [Same-origin policy dan CORS](same-origin-cors.md): preflight, credentials, `SameSite` | ✅ | 13, 14 |
 
 Format setiap deep dive: **pertanyaan pembuka → model mental → mekanisme detail → eksperimen →
 implikasi praktis → sumber primer.**

@@ -59,3 +59,4 @@ full access to the page. Many data leaks start with a front-end decision that lo
 ## Related toolkit
 
 - [`@chalidade/security-headers`](/en/toolkit/security-headers): header presets (nonce-based strict CSP, HSTS, Permissions-Policy) for Next.js / Vite / Express
+- Deep dive: [The same-origin policy and CORS](../deep-dives/same-origin-cors.md): simple requests vs preflight, credentials, and `SameSite`, with a two-origin experiment in Chromium
