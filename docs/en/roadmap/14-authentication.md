@@ -57,3 +57,4 @@ stored, how sessions are renewed, and what happens when a session expires.
 ## Related toolkit
 
 - [`@chalidade/fetch`](../toolkit/fetch.md): `fetchWithRetry` with timeouts and retries; token refresh is left as a practice project
+- Deep dive: [Sessions in the browser](../deep-dives/browser-sessions.md): what `HttpOnly` protects during XSS, the `__Host-` prefix, JWTs, and PKCE, with experiments in Chromium

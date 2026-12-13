@@ -60,6 +60,7 @@ function sidebar(lang: "id" | "en"): DefaultTheme.Sidebar {
           { text: t("Type system TypeScript", "TypeScript type system"), link: `${p}/deep-dives/typescript-type-system` },
           { text: t("Same-origin policy dan CORS", "Same-origin policy and CORS"), link: `${p}/deep-dives/same-origin-cors` },
           { text: t("Storage di browser", "Browser storage"), link: `${p}/deep-dives/browser-storage` },
+          { text: t("Sesi di browser", "Sessions in the browser"), link: `${p}/deep-dives/browser-sessions` },
         ],
       },
     ],

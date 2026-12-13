@@ -25,6 +25,7 @@ biasanya hanya dipakai, dengan eksperimen yang bisa dijalankan sendiri.
 | [Type system TypeScript](typescript-type-system.md): structural typing, erasure, celah soundness | ✅ | 12 |
 | [Same-origin policy dan CORS](same-origin-cors.md): preflight, credentials, `SameSite` | ✅ | 13, 14 |
 | [Storage di browser](browser-storage.md): kuota, eviction, biaya sinkron IndexedDB | ✅ | 17, 16 |
+| [Sesi di browser](browser-sessions.md): cookie `HttpOnly`, token, JWT, dan PKCE | ✅ | 14, 13 |
 
 Format setiap deep dive: **pertanyaan pembuka → model mental → mekanisme detail → eksperimen →
 implikasi praktis → sumber primer.**

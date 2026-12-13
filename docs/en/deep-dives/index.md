@@ -25,6 +25,7 @@ usually just use, with experiments you can run yourself.
 | [The TypeScript type system](typescript-type-system.md): structural typing, erasure, soundness holes | ✅ | 12 |
 | [The same-origin policy and CORS](same-origin-cors.md): preflight, credentials, `SameSite` | ✅ | 13, 14 |
 | [Browser storage](browser-storage.md): quotas, eviction, the synchronous cost of IndexedDB | ✅ | 17, 16 |
+| [Sessions in the browser](browser-sessions.md): `HttpOnly` cookies, tokens, JWT, and PKCE | ✅ | 14, 13 |
 
 Every deep dive follows this format: **opening question → mental model → detailed mechanism →
 experiments → practical implications → primary sources.**
