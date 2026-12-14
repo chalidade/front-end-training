@@ -60,3 +60,4 @@ my machine" bugs and duplicate packages in your bundle.
 ## Related toolkit
 
 - This repo is an example pnpm monorepo. See [`packages/utils/package.json`](https://github.com/chalidade/front-end-training/blob/main/packages/utils/package.json)
+- Deep dive: [Inside `node_modules`](../deep-dives/node-modules.md): Node resolution, npm hoisting vs pnpm symlinks, phantom dependencies, the store, and lockfiles, with experiments
