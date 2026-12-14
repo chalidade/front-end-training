@@ -26,6 +26,7 @@ biasanya hanya dipakai, dengan eksperimen yang bisa dijalankan sendiri.
 | [Same-origin policy dan CORS](same-origin-cors.md): preflight, credentials, `SameSite` | ✅ | 13, 14 |
 | [Storage di browser](browser-storage.md): kuota, eviction, biaya sinkron IndexedDB | ✅ | 17, 16 |
 | [Sesi di browser](browser-sessions.md): cookie `HttpOnly`, token, JWT, dan PKCE | ✅ | 14, 13 |
+| [Isi `node_modules`](node-modules.md): hoisting, phantom dependency, store pnpm | ✅ | 06, 09 |
 
 Format setiap deep dive: **pertanyaan pembuka → model mental → mekanisme detail → eksperimen →
 implikasi praktis → sumber primer.**

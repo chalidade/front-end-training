@@ -61,3 +61,4 @@ bug "di mesin saya jalan" dan duplikasi package di bundle.
 ## Toolkit terkait
 
 - Repo ini adalah contoh monorepo pnpm. Lihat [`packages/utils/package.json`](https://github.com/chalidade/front-end-training/blob/main/packages/utils/package.json)
+- Deep dive: [Isi `node_modules`](../deep-dives/node-modules.md): resolusi Node, hoisting npm vs symlink pnpm, phantom dependency, store, dan lockfile, dengan eksperimen
