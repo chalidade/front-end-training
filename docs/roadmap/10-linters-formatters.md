@@ -55,3 +55,4 @@ bundler, compiler, dan codemod.
 ## Toolkit terkait
 
 - [`@chalidade/eslint-config`](/toolkit/eslint-config): flat config bersama (JS + TS, React Hooks dan type-aware opsional, aman dengan Prettier)
+- Deep dive: [Linter dan formatter dari dalam](../deep-dives/linter-internals.md): AST, visitor, scope, custom rule, autofix, doc printer Prettier, dan cara membaca `TIMING`, dengan eksperimen

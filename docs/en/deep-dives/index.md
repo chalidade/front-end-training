@@ -27,6 +27,7 @@ usually just use, with experiments you can run yourself.
 | [Browser storage](browser-storage.md): quotas, eviction, the synchronous cost of IndexedDB | ✅ | 17, 16 |
 | [Sessions in the browser](browser-sessions.md): `HttpOnly` cookies, tokens, JWT, and PKCE | ✅ | 14, 13 |
 | [Inside `node_modules`](node-modules.md): hoisting, phantom dependencies, the pnpm store | ✅ | 06, 09 |
+| [Linters and formatters from the inside](linter-internals.md): AST, visitors, scope, autofix | ✅ | 10, 12 |
 
 Every deep dive follows this format: **opening question → mental model → detailed mechanism →
 experiments → practical implications → primary sources.**
