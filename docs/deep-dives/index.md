@@ -27,6 +27,7 @@ biasanya hanya dipakai, dengan eksperimen yang bisa dijalankan sendiri.
 | [Storage di browser](browser-storage.md): kuota, eviction, biaya sinkron IndexedDB | ✅ | 17, 16 |
 | [Sesi di browser](browser-sessions.md): cookie `HttpOnly`, token, JWT, dan PKCE | ✅ | 14, 13 |
 | [Isi `node_modules`](node-modules.md): hoisting, phantom dependency, store pnpm | ✅ | 06, 09 |
+| [Linter dan formatter dari dalam](linter-internals.md): AST, visitor, scope, autofix | ✅ | 10, 12 |
 
 Format setiap deep dive: **pertanyaan pembuka → model mental → mekanisme detail → eksperimen →
 implikasi praktis → sumber primer.**

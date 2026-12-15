@@ -54,3 +54,4 @@ useful concept, the **AST (Abstract Syntax Tree)**, which bundlers, compilers, a
 ## Related toolkit
 
 - [`@chalidade/eslint-config`](/en/toolkit/eslint-config): a shared flat config (JS + TS, optional React Hooks and type-aware rules, Prettier-safe)
+- Deep dive: [Linters and formatters from the inside](../deep-dives/linter-internals.md): ASTs, visitors, scope, custom rules, autofix, Prettier's doc printer, and how to read `TIMING`, with experiments
