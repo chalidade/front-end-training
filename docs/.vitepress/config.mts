@@ -63,6 +63,7 @@ function sidebar(lang: "id" | "en"): DefaultTheme.Sidebar {
           { text: t("Sesi di browser", "Sessions in the browser"), link: `${p}/deep-dives/browser-sessions` },
           { text: t("Isi node_modules", "Inside node_modules"), link: `${p}/deep-dives/node-modules` },
           { text: t("Linter dan formatter dari dalam", "Linters and formatters inside"), link: `${p}/deep-dives/linter-internals` },
+          { text: t("Keamanan Electron", "Electron security"), link: `${p}/deep-dives/electron-security` },
         ],
       },
     ],

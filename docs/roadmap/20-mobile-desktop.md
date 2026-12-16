@@ -53,3 +53,4 @@ ukuran aplikasi, akses ke API native, dan berapa banyak kode yang bisa dipakai u
 ## Toolkit terkait
 
 - [`@chalidade/tokens`](../toolkit/tokens.md): objek TypeScript-nya bisa dipakai di React Native, CSS-nya di web
+- Deep dive: [Keamanan Electron](../deep-dives/electron-security.md): `nodeIntegration`, `contextIsolation`, sandbox, dan desain preload, dengan eksperimen di Electron 39

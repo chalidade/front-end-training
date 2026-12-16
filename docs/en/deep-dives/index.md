@@ -28,6 +28,7 @@ usually just use, with experiments you can run yourself.
 | [Sessions in the browser](browser-sessions.md): `HttpOnly` cookies, tokens, JWT, and PKCE | ✅ | 14, 13 |
 | [Inside `node_modules`](node-modules.md): hoisting, phantom dependencies, the pnpm store | ✅ | 06, 09 |
 | [Linters and formatters from the inside](linter-internals.md): AST, visitors, scope, autofix | ✅ | 10, 12 |
+| [Electron security](electron-security.md): `contextIsolation`, the sandbox, preload scripts | ✅ | 20, 13 |
 
 Every deep dive follows this format: **opening question → mental model → detailed mechanism →
 experiments → practical implications → primary sources.**
