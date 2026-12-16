@@ -53,3 +53,4 @@ to native APIs, and how much code can be reused.
 ## Related toolkit
 
 - [`@chalidade/tokens`](../toolkit/tokens.md): the TypeScript objects work in React Native, the CSS on the web
+- Deep dive: [Electron security](../deep-dives/electron-security.md): `nodeIntegration`, `contextIsolation`, the sandbox, and preload design, with experiments in Electron 39
