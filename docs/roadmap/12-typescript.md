@@ -62,3 +62,4 @@ direpresentasikan, dan API library terasa "ajaib" bagi pemakainya.
 
 - Semua package di repo ini ditulis dengan TS strict, lihat [`tsconfig.base.json`](https://github.com/chalidade/front-end-training/blob/main/tsconfig.base.json)
 - Deep dive: [Type system TypeScript](../deep-dives/typescript-type-system.md): structural typing, type erasure, celah soundness, dan biaya type checker, dengan eksperimen
+- Deep dive: [Linter dan formatter dari dalam](../deep-dives/linter-internals.md)

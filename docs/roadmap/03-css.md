@@ -77,3 +77,4 @@ deterministik. Begitu algoritmanya dipahami, bug CSS jadi bisa diprediksi.
 - [`@chalidade/utils`](../toolkit/utils.md): `cx` untuk className kondisional
 - Deep dive: [CSS Cascade & Specificity](../deep-dives/css-cascade.md)
 - Deep dive: [Internationalization (i18n)](../deep-dives/i18n.md): logical properties dan RTL
+- Deep dive: [Browser Rendering Pipeline](../deep-dives/browser-rendering-pipeline.md)

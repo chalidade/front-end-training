@@ -60,3 +60,4 @@ sensors. Many features usually built with heavy libraries are already available 
 
 - [`@chalidade/react-hooks`](../toolkit/react-hooks.md): `useMediaQuery`, `useLocalStorage`, `useOnline`, `useIntersectionObserver`
 - Deep dive: [Browser storage](../deep-dives/browser-storage.md): the `localStorage` limit, the synchronous cost of IndexedDB, quotas, eviction, and `persist()`, with experiments in Chromium
+- Deep dive: [HTTP Caching](../deep-dives/http-caching.md)

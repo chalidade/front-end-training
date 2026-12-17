@@ -60,3 +60,4 @@ sensor. Banyak fitur yang biasanya dibuat dengan library berat sebenarnya sudah 
 
 - [`@chalidade/react-hooks`](../toolkit/react-hooks.md): `useMediaQuery`, `useLocalStorage`, `useOnline`, `useIntersectionObserver`
 - Deep dive: [Storage di browser](../deep-dives/browser-storage.md): batas `localStorage`, biaya sinkron IndexedDB, kuota, eviction, dan `persist()`, dengan eksperimen di Chromium
+- Deep dive: [HTTP Caching](../deep-dives/http-caching.md)

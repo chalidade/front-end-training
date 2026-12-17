@@ -73,3 +73,4 @@ keyboard) without any JavaScript.
 - [`@chalidade/ui`](/en/toolkit/ui): headless components following APG patterns: Tabs, Dialog, Combobox, and Menu
 - Deep dive: [The accessibility tree & how screen readers work](../deep-dives/accessibility-tree.md)
 - Deep dive: [Internationalization (i18n)](../deep-dives/i18n.md): `lang`, `dir`, `Intl`
+- Deep dive: [jsdom vs a real browser](../deep-dives/jsdom-vs-browser.md)

@@ -56,3 +56,4 @@ diselesaikan framework.
 
 - [`@chalidade/elements`](/toolkit/elements): versi Web Components dari komponen `@chalidade/ui`, yaitu `<fet-tabs>` dan `<fet-rating>` (juga contoh jawaban proyek latihan Dasar dan Menengah di atas)
 - Deep dive: [Accessibility tree](../deep-dives/accessibility-tree.md) (role dan nama untuk custom element)
+- Deep dive: [CSS Cascade & Specificity](../deep-dives/css-cascade.md)

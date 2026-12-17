@@ -61,3 +61,5 @@ Build tools decide what actually reaches the user's browser. Bundle size, dev se
 
 - The packages in this repo are built with tsup (based on esbuild)
 - Deep dive: [A module bundler from scratch](../deep-dives/module-bundler.md), [Micro-frontends](../deep-dives/micro-frontend.md)
+- Deep dive: [HTTP Caching](../deep-dives/http-caching.md)
+- Deep dive: [Inside `node_modules`](../deep-dives/node-modules.md)
