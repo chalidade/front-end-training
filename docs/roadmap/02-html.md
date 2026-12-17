@@ -73,3 +73,4 @@ default browser (fokus, form, keyboard) bisa didapat tanpa JavaScript.
 - [`@chalidade/ui`](/toolkit/ui): komponen headless yang mengikuti pola APG: Tabs, Dialog, Combobox, dan Menu
 - Deep dive: [Accessibility tree & cara screen reader bekerja](../deep-dives/accessibility-tree.md)
 - Deep dive: [Internationalization (i18n)](../deep-dives/i18n.md): `lang`, `dir`, `Intl`
+- Deep dive: [jsdom vs browser sungguhan](../deep-dives/jsdom-vs-browser.md)

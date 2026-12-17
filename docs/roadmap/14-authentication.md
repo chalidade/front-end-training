@@ -58,3 +58,4 @@ token disimpan, bagaimana sesi diperbarui, dan apa yang terjadi saat sesi habis.
 
 - [`@chalidade/fetch`](../toolkit/fetch.md): `fetchWithRetry` dengan timeout dan retry; refresh token sengaja dijadikan proyek latihan
 - Deep dive: [Sesi di browser](../deep-dives/browser-sessions.md): apa yang dilindungi `HttpOnly` saat XSS, prefix `__Host-`, JWT, dan PKCE, dengan eksperimen di Chromium
+- Deep dive: [Same-origin policy dan CORS](../deep-dives/same-origin-cors.md)

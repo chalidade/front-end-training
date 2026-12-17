@@ -70,3 +70,5 @@ hanyalah tebakan.
 - Deep dive: [Browser Rendering Pipeline](../deep-dives/browser-rendering-pipeline.md)
 - Deep dive: [HTTP Caching](../deep-dives/http-caching.md)
 - Deep dive: [Observability front-end](../deep-dives/observability.md): error tracking, RUM, tracing
+- Deep dive: [Event Loop](../deep-dives/event-loop.md)
+- Deep dive: [Storage di browser](../deep-dives/browser-storage.md)

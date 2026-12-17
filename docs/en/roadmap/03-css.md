@@ -76,3 +76,4 @@ algorithms, CSS bugs become predictable.
 - [`@chalidade/utils`](../toolkit/utils.md): `cx` for conditional classNames
 - Deep dive: [CSS Cascade & Specificity](../deep-dives/css-cascade.md)
 - Deep dive: [Internationalization (i18n)](../deep-dives/i18n.md): logical properties and RTL
+- Deep dive: [Browser Rendering Pipeline](../deep-dives/browser-rendering-pipeline.md)

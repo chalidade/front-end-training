@@ -56,3 +56,4 @@ frameworks solve.
 
 - [`@chalidade/elements`](/en/toolkit/elements): Web Component versions of the `@chalidade/ui` components, namely `<fet-tabs>` and `<fet-rating>` (also reference solutions for the Basic and Intermediate practice projects above)
 - Deep dive: [The accessibility tree](../deep-dives/accessibility-tree.md) (roles and names for custom elements)
+- Deep dive: [CSS Cascade & Specificity](../deep-dives/css-cascade.md)

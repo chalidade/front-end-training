@@ -61,3 +61,5 @@ server, dan bug "jalan di dev tapi rusak di prod" semuanya bersumber dari sini.
 
 - Package di repo ini di-build dengan tsup (berbasis esbuild)
 - Deep dive: [Module bundler dari nol](../deep-dives/module-bundler.md), [Micro-frontend](../deep-dives/micro-frontend.md)
+- Deep dive: [HTTP Caching](../deep-dives/http-caching.md)
+- Deep dive: [Isi `node_modules`](../deep-dives/node-modules.md)
