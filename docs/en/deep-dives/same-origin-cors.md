@@ -209,6 +209,50 @@ What this shows:
 - **Remember the difference between origin and site.** Another subdomain of the same domain is
   same-site, so `SameSite` does not protect you from a compromised subdomain.
 
+## Exercises
+
+Try them before opening the answers. Exercises 4 and 5 use the experiment script above.
+
+1. A page at `http://localhost:4001` runs
+   `fetch("http://localhost:4002/notes", { method: "POST", headers: { "Content-Type": "text/plain" }, body: "{}" })`.
+   The server sends no CORS headers at all. Does the server receive this request? What does the
+   page see?
+2. The same request is changed: `Content-Type` becomes `application/json` and an
+   `Authorization: Bearer abc` header is added. How many requests reach the server if it does not
+   handle `OPTIONS`?
+3. The server replies with `Access-Control-Allow-Origin: *` and
+   `Access-Control-Allow-Credentials: true`. The front end calls `fetch(url, { credentials: "include" })`
+   and gets an error. What is the right fix on the server?
+4. In the experiment script, remove the `Access-Control-Max-Age` header from the `OPTIONS` response.
+   Run case 6 and then case 7 immediately, then repeat with a 6-second pause between them. How many
+   times does `OPTIONS` appear in the server log in each attempt?
+5. The app is at `https://app.example.com` and the API at `https://api.example.com`. The API's
+   session cookie uses `SameSite=Strict`. Is that cookie sent when the app page calls the API with
+   `credentials: "include"`?
+
+::: details Answers
+1. **Yes, the server receives and processes the request.** A `POST` with `text/plain` is a simple
+   request, so there is no preflight. The page only sees `TypeError: Failed to fetch` because there
+   is no `Access-Control-Allow-Origin`. This matches case 4 in the experiment.
+2. **One: the `OPTIONS`.** `application/json` and `Authorization` are both outside the safelist, so
+   the browser asks for permission first. Because the preflight fails, the `POST` is never sent, as
+   in case 5.
+3. **Reply with the exact origin from an allowlist**, for example
+   `Access-Control-Allow-Origin: http://localhost:4001`, keep
+   `Access-Control-Allow-Credentials: true`, and add `Vary: Origin`. The wildcard is forbidden for
+   credentialed requests (case 8). Do not reflect the `Origin` header as-is, because that opens the
+   data to every site (case 10).
+4. **Back to back: once. With a 6-second pause: twice.** Without `Max-Age`, the Fetch Standard sets a
+   default cache lifetime of 5 seconds for preflight results. Tried in Chromium 158, the server log
+   showed `OPTIONS PUT PUT` for two consecutive `PUT`s, and `OPTIONS PUT` again for a `PUT` after a
+   6-second pause. That default is too short for an app that calls the API repeatedly, so set
+   `Max-Age` explicitly.
+5. **Yes.** `app.example.com` and `api.example.com` are two different origins but the same site
+   (they share the registrable domain `example.com`). `SameSite` works on sites, so `Strict` is still
+   sent, as in cases 8 and 9. That is why `SameSite` does not protect you from a compromised
+   subdomain.
+:::
+
 ## Primary sources
 
 - [Fetch Standard: CORS protocol](https://fetch.spec.whatwg.org/#http-cors-protocol) and
