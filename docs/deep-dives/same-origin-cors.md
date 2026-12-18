@@ -210,6 +210,49 @@ Yang terlihat dari sini:
 - **Ingat bedanya origin dan site.** Subdomain lain di domain yang sama adalah same-site, jadi
   `SameSite` tidak melindungi dari subdomain yang berhasil disusupi.
 
+## Latihan
+
+Kerjakan dulu sebelum membuka jawabannya. Latihan 4 dan 5 memakai script eksperimen di atas.
+
+1. Halaman di `http://localhost:4001` menjalankan
+   `fetch("http://localhost:4002/notes", { method: "POST", headers: { "Content-Type": "text/plain" }, body: "{}" })`.
+   Server tidak mengirim header CORS apa pun. Apakah server menerima request ini? Apa yang dilihat
+   halaman?
+2. Request yang sama diubah: `Content-Type` menjadi `application/json` dan ditambah header
+   `Authorization: Bearer abc`. Berapa request yang sampai ke server kalau server tidak menangani
+   `OPTIONS`?
+3. Server membalas `Access-Control-Allow-Origin: *` dan `Access-Control-Allow-Credentials: true`.
+   Front-end memanggil `fetch(url, { credentials: "include" })` dan mendapat error. Apa
+   perbaikan yang benar di server?
+4. Di script eksperimen, hapus header `Access-Control-Max-Age` dari respons `OPTIONS`. Jalankan kasus
+   6 lalu langsung kasus 7, kemudian ulangi dengan jeda 6 detik di antara keduanya. Berapa kali
+   `OPTIONS` muncul di log server pada masing-masing percobaan?
+5. Aplikasi di `https://app.example.com` dan API di `https://api.example.com`. Cookie sesi API
+   memakai `SameSite=Strict`. Apakah cookie itu ikut saat halaman aplikasi memanggil API dengan
+   `credentials: "include"`?
+
+::: details Jawaban
+1. **Ya, server menerima dan memproses request.** `POST` dengan `text/plain` termasuk simple request,
+   jadi tidak ada preflight. Halaman hanya melihat `TypeError: Failed to fetch` karena tidak ada
+   `Access-Control-Allow-Origin`. Ini sama dengan kasus 4 di eksperimen.
+2. **Satu, yaitu `OPTIONS`.** `application/json` dan `Authorization` sama-sama di luar daftar aman,
+   jadi browser meminta izin lebih dulu. Karena preflight gagal, `POST` tidak pernah dikirim, seperti
+   kasus 5.
+3. **Balas origin yang persis dari allowlist**, misalnya `Access-Control-Allow-Origin:
+   http://localhost:4001`, tetap dengan `Access-Control-Allow-Credentials: true`, dan tambahkan
+   `Vary: Origin`. Wildcard dilarang untuk request ber-credentials (kasus 8). Jangan memantulkan
+   header `Origin` apa adanya, karena itu membuka data untuk semua situs (kasus 10).
+4. **Langsung berurutan: satu kali. Dengan jeda 6 detik: dua kali.** Tanpa `Max-Age`, Fetch Standard
+   menetapkan masa simpan default 5 detik untuk hasil preflight. Saat dicoba di Chromium 158, log
+   server mencatat `OPTIONS PUT PUT` untuk dua `PUT` berurutan, dan `OPTIONS PUT` lagi untuk `PUT`
+   setelah jeda 6 detik. Default ini terlalu pendek untuk aplikasi yang memanggil API berkali-kali,
+   jadi set `Max-Age` secara eksplisit.
+5. **Ya.** `app.example.com` dan `api.example.com` adalah dua origin berbeda, tapi satu site
+   (registrable domain-nya sama, `example.com`). `SameSite` memakai site, jadi `Strict` tetap terkirim,
+   seperti kasus 8 dan 9. Artinya `SameSite` tidak melindungi dari subdomain lain yang berhasil
+   disusupi.
+:::
+
 ## Sumber primer
 
 - [Fetch Standard: CORS protocol](https://fetch.spec.whatwg.org/#http-cors-protocol) dan
