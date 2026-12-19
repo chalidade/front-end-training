@@ -187,6 +187,53 @@ out at 43 characters, the minimum the specification requires.
 - **Use the Authorization Code Flow with PKCE (`S256`)** for SPAs, not the Implicit Flow. Generate
   the verifier with `crypto.getRandomValues`, not `Math.random`.
 
+## Exercises
+
+Try them before opening the answers. Exercise 5 can be reproduced with two local Node servers.
+
+1. A server sends
+   `Set-Cookie: __Host-sid=abc; Secure; HttpOnly; Path=/; Domain=app.example.com`.
+   Does the browser store this cookie? If not, what is the fix?
+2. The session lives in an `HttpOnly; Secure; SameSite=Lax` cookie. The page has an XSS hole, and
+   the attacker's script runs `fetch("/api/transfer", { method: "POST" })`. Does the transfer go
+   through? What does `HttpOnly` actually prevent in this scenario?
+3. The UI shows an admin menu when the JWT payload contains `"role": "admin"`. A user changes the
+   payload from `"user"` to `"admin"`, re-encodes it as base64url, and keeps the old signature. What
+   does the UI show, and what happens when that token reaches a server that verifies the signature?
+4. An attacker can see the `/authorize` URL (including `code_challenge`) and intercepts the `code`
+   from the redirect. Can they exchange the `code` for a token? Why does the answer change if the app
+   uses `code_challenge_method=plain`?
+5. An app at `http://localhost:4201` sets `sid=s3cr3t; HttpOnly; Path=/` and `ui=dark; Path=/`. On
+   the same machine, another dev server runs at `http://localhost:4300`. Does the server on port 4300
+   receive `sid`? What does `document.cookie` show on its page? What about a page opened at
+   `http://127.0.0.1:4201`?
+
+::: details Answers
+1. **It is not stored.** The `__Host-` prefix forbids the `Domain` attribute, and the browser
+   rejects the cookie without any message on the page (see the `__Host-domain` case in the
+   experiment). Remove `Domain=app.example.com`. The cookie then becomes host-only for the host that
+   set it, which is the whole point of the prefix.
+2. **The transfer succeeds.** The request is same-origin, so the browser still attaches the `sid`
+   cookie, exactly like `POST /api/transfer` in the experiment. `HttpOnly` only stops the script from
+   reading `sid`, carrying it out, and using it from another machine after the tab is closed. Abuse
+   from inside the page is still possible.
+3. **The UI shows the admin menu, but the server rejects the token.** Anyone can decode and re-encode
+   the payload. The signature was computed over the original header and payload, so it no longer
+   matches. Tested with HMAC SHA-256 in Node: the original token gives `verify: true`, the edited one
+   gives `{"sub":"budi","role":"admin"} verify: false`. Hiding a menu based on the payload is only UX.
+   Authorization stays on the server.
+4. **With `S256`, no.** Exchanging the `code` requires the `code_verifier`, and all the attacker sees
+   is `SHA-256(verifier)`. Reversing that hash is not practical. With `plain`, the challenge equals
+   the verifier, so anyone who sees the `/authorize` URL has the verifier. RFC 7636 requires `S256`
+   unless the client truly cannot compute SHA-256.
+5. **Yes, port 4300 receives `sid`.** Cookies are not isolated by port. Measured in Chromium 158: the
+   port 4300 server logged `cookie=sid=s3cr3t; ui=dark; __Host-hs=1`, and `document.cookie` on its
+   page was `"ui=dark; __Host-hs=1"`. Even the `__Host-` prefix does not help here. So an XSS hole in
+   another dev server on the same host can abuse the app's session. At `http://127.0.0.1:4201`,
+   `document.cookie` is empty and no cookies are sent, because `127.0.0.1` is a different host from
+   `localhost`.
+:::
+
 ## Primary sources
 
 - [RFC 6265bis: Cookies](https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-rfc6265bis):

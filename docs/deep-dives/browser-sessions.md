@@ -188,6 +188,54 @@ Hasilnya sama persis dengan nilai di RFC. Verifier baru dari 32 byte
 - **Pakai Authorization Code Flow dengan PKCE (`S256`)** untuk SPA, bukan Implicit Flow. Buat
   verifier dari `crypto.getRandomValues`, bukan `Math.random`.
 
+## Latihan
+
+Kerjakan dulu sebelum membuka jawabannya. Latihan 5 bisa dicoba dengan dua server Node lokal.
+
+1. Server mengirim
+   `Set-Cookie: __Host-sid=abc; Secure; HttpOnly; Path=/; Domain=app.example.com`.
+   Apakah browser menyimpan cookie ini? Kalau tidak, apa perbaikannya?
+2. Sesi disimpan di cookie `HttpOnly; Secure; SameSite=Lax`. Halaman terkena XSS, dan script
+   penyerang menjalankan `fetch("/api/transfer", { method: "POST" })`. Apakah transfer berhasil?
+   Lalu apa yang sebenarnya dicegah oleh `HttpOnly` di skenario ini?
+3. UI menampilkan menu admin kalau payload JWT berisi `"role": "admin"`. Pengguna mengubah payload
+   dari `"user"` menjadi `"admin"`, meng-encode ulang dengan base64url, dan memakai signature lama.
+   Apa yang terlihat di UI, dan apa yang terjadi saat token itu dikirim ke server yang memverifikasi
+   signature?
+4. Penyerang bisa melihat URL `/authorize` (termasuk `code_challenge`) dan mencegat `code` dari
+   redirect. Bisakah ia menukar `code` dengan token? Kenapa jawabannya berubah kalau aplikasi memakai
+   `code_challenge_method=plain`?
+5. Aplikasi di `http://localhost:4201` memasang `sid=s3cr3t; HttpOnly; Path=/` dan
+   `ui=dark; Path=/`. Di mesin yang sama, dev server lain berjalan di `http://localhost:4300`.
+   Apakah server di port 4300 menerima `sid`? Apa isi `document.cookie` di halamannya? Bagaimana
+   kalau halaman dibuka lewat `http://127.0.0.1:4201`?
+
+::: details Jawaban
+1. **Tidak disimpan.** Prefix `__Host-` melarang atribut `Domain`, dan browser menolak cookie itu
+   tanpa pesan apa pun di halaman (lihat kasus `__Host-domain` di eksperimen). Hapus
+   `Domain=app.example.com`. Cookie lalu menjadi host-only untuk host yang memasangnya, dan itu
+   memang tujuan prefix ini.
+2. **Transfer berhasil.** Request dibuat dari origin yang sama, jadi browser tetap menempelkan cookie
+   `sid`, persis seperti `POST /api/transfer` di eksperimen. `HttpOnly` hanya mencegah script membaca
+   `sid` lalu membawanya keluar dan memakainya dari mesin lain setelah tab ditutup. Penyalahgunaan
+   dari dalam halaman tetap mungkin.
+3. **UI menampilkan menu admin, tapi server menolak token.** Siapa pun bisa meng-decode dan
+   meng-encode ulang payload. Signature dihitung dari header dan payload asli, jadi tidak cocok lagi.
+   Diuji dengan HMAC SHA-256 di Node: token asli `verify: true`, token yang diubah
+   `{"sub":"budi","role":"admin"} verify: false`. Menyembunyikan menu berdasarkan payload hanya soal
+   UX. Otorisasi tetap di server.
+4. **Dengan `S256`, tidak bisa.** Untuk menukar `code`, ia butuh `code_verifier`, dan yang terlihat
+   hanya `SHA-256(verifier)`. Membalik hash itu tidak praktis. Dengan `plain`, challenge sama dengan
+   verifier, jadi siapa pun yang melihat URL `/authorize` langsung punya verifier-nya. RFC 7636
+   meminta `S256` kecuali client benar-benar tidak bisa menghitung SHA-256.
+5. **Ya, port 4300 menerima `sid`.** Cookie tidak dipisah per port. Diukur di Chromium 158: log
+   server port 4300 mencatat `cookie=sid=s3cr3t; ui=dark; __Host-hs=1`, dan `document.cookie` di
+   halamannya berisi `"ui=dark; __Host-hs=1"`. Prefix `__Host-` pun tidak membantu di sini. Artinya
+   XSS di dev server lain pada host yang sama bisa menyalahgunakan sesi aplikasi. Lewat
+   `http://127.0.0.1:4201`, `document.cookie` kosong dan tidak ada cookie terkirim, karena
+   `127.0.0.1` adalah host yang berbeda dari `localhost`.
+:::
+
 ## Sumber primer
 
 - [RFC 6265bis: Cookies](https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-rfc6265bis):
