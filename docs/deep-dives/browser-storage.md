@@ -173,6 +173,49 @@ instalasi. Jadi walaupun kuotanya besar, semua data tadi tetap best-effort.
 - **Pantau `estimate()` untuk tren, bukan untuk angka pasti.** Nilainya sudah dikompresi, bisa
   dibulatkan, dan berbeda antar browser.
 
+## Latihan
+
+Kerjakan dulu sebelum membuka jawabannya. Latihan 1 sampai 4 bisa dicoba di console browser pada
+halaman `http://localhost` mana pun.
+
+1. Apakah `localStorage.setItem("k", "中".repeat(4_000_000))` berhasil? Dalam UTF-8, string itu
+   berukuran 12 MB. Bagaimana dengan `"😀".repeat(3_000_000)`?
+2. Kode menjalankan `localStorage.setItem("count", 42)`, lalu
+   `localStorage.getItem("count") + 1`. Apa hasilnya, dan kenapa?
+3. Dua tab membuka origin yang sama. Tab A menjalankan `localStorage.setItem("theme", "dark")` dan
+   `sessionStorage.setItem("draft", "x")`. Kedua tab punya listener `storage`. Tab mana yang
+   menerima event? Apa hasil `sessionStorage.getItem("draft")` di tab B?
+4. Dalam satu transaksi IndexedDB, kode menjalankan
+   `store.put({ name: "budi", greet() {} }, "fn")`, lalu `const obj = { qty: 1 }`,
+   `store.put(obj, "o")`, dan `obj.qty = 99`. Apa yang terjadi pada `put()` pertama? Nilai `qty`
+   berapa yang tersimpan untuk kunci `"o"`?
+5. Aplikasi catatan offline menyimpan semua data di IndexedDB. Seorang pengguna Safari membukanya di
+   tab biasa (bukan dari Home Screen), lalu tidak membukanya selama delapan hari. Apa risikonya, dan
+   apa yang sebaiknya dilakukan aplikasi?
+
+::: details Jawaban
+1. **`"中"` berhasil, emoji tidak.** Batas dihitung dalam code unit UTF-16. `"中"` hanya satu code
+   unit, jadi 4 juta karakter masih di bawah sekitar 5 juta, walaupun ukurannya 12 MB dalam UTF-8.
+   Emoji memakai dua code unit, jadi 3 juta emoji butuh 6 juta unit dan `setItem` melempar
+   `QuotaExceededError`. Eksperimen di atas mengukur batas emoji di sekitar 2,5 juta.
+2. **Hasilnya `"421"`.** `localStorage` hanya menyimpan string, jadi `42` diubah menjadi `"42"`.
+   Diuji di Chromium 158: `typeof localStorage.getItem("n")` adalah `"string"`. Penjumlahan string
+   dengan angka menjadi penggabungan. Pakai `Number(...)` atau simpan JSON dan `JSON.parse` saat
+   membaca.
+3. **Hanya tab B yang menerima event**, berisi `theme:null->dark`. Event `storage` tidak dikirim ke
+   tab yang melakukan perubahan, jadi tab A harus memperbarui UI-nya sendiri. `sessionStorage` di
+   tab B mengembalikan `null`, karena `sessionStorage` terikat pada satu tab dan tidak memicu
+   sinkronisasi antar tab.
+4. **`put()` pertama langsung melempar `DataCloneError`**, secara sinkron di dalam pemanggilan,
+   bukan lewat event `error`. Fungsi tidak bisa di-clone. Untuk kunci `"o"`, yang tersimpan adalah
+   `{"qty":1}`. Structured clone dibuat saat `put()` dipanggil, jadi perubahan setelahnya tidak ikut.
+   Ini juga alasan biaya cloning muncul di main thread, seperti yang diukur di eksperimen.
+5. **Datanya bisa dihapus Safari.** Storage yang ditulis lewat script dari situs yang tidak
+   dikunjungi selama tujuh hari bisa dihapus, kecuali untuk aplikasi yang ditambahkan ke Home Screen.
+   Sinkronkan catatan ke server, ajak pengguna menambahkan aplikasi ke Home Screen kalau mode offline
+   penting, dan pastikan aplikasi bisa pulih dengan baik kalau database kosong saat dibuka.
+:::
+
 ## Sumber primer
 
 - [Storage Standard](https://storage.spec.whatwg.org/): bucket, best-effort vs persistent,
