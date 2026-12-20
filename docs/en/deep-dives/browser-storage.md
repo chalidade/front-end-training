@@ -172,6 +172,48 @@ installation. So despite the large quota, all of that data is still best-effort.
 - **Watch `estimate()` for trends, not exact numbers.** The values are compressed, may be rounded,
   and differ between browsers.
 
+## Exercises
+
+Try them before opening the answers. Exercises 1 to 4 can be run in the browser console on any
+`http://localhost` page.
+
+1. Does `localStorage.setItem("k", "中".repeat(4_000_000))` succeed? In UTF-8 that string is 12 MB.
+   What about `"😀".repeat(3_000_000)`?
+2. Code runs `localStorage.setItem("count", 42)`, then `localStorage.getItem("count") + 1`. What is
+   the result, and why?
+3. Two tabs have the same origin open. Tab A runs `localStorage.setItem("theme", "dark")` and
+   `sessionStorage.setItem("draft", "x")`. Both tabs have a `storage` listener. Which tab gets the
+   event? What does `sessionStorage.getItem("draft")` return in tab B?
+4. In one IndexedDB transaction, code runs `store.put({ name: "budi", greet() {} }, "fn")`, then
+   `const obj = { qty: 1 }`, `store.put(obj, "o")`, and `obj.qty = 99`. What happens on the first
+   `put()`? Which `qty` value is stored under key `"o"`?
+5. An offline notes app keeps all its data in IndexedDB. A Safari user opens it in a normal tab (not
+   from the Home Screen), then doesn't open it for eight days. What is the risk, and what should the
+   app do?
+
+::: details Answers
+1. **The `"中"` string succeeds, the emoji one does not.** The limit counts UTF-16 code units.
+   `"中"` is one code unit, so 4 million characters stay under roughly 5 million, even though the
+   string is 12 MB in UTF-8. An emoji takes two code units, so 3 million emoji need 6 million units
+   and `setItem` throws `QuotaExceededError`. The experiment above measured the emoji limit at about
+   2.5 million.
+2. **The result is `"421"`.** `localStorage` only stores strings, so `42` becomes `"42"`. Tested in
+   Chromium 158: `typeof localStorage.getItem("n")` is `"string"`. Adding a number to a string
+   concatenates. Use `Number(...)`, or store JSON and `JSON.parse` it when reading.
+3. **Only tab B gets the event**, carrying `theme:null->dark`. The `storage` event is not fired in
+   the tab that made the change, so tab A must update its own UI. `sessionStorage` in tab B returns
+   `null`, because `sessionStorage` belongs to a single tab and does not sync between tabs.
+4. **The first `put()` throws `DataCloneError` right away**, synchronously inside the call, not
+   through an `error` event. Functions cannot be cloned. Under key `"o"` the stored value is
+   `{"qty":1}`. The structured clone is made when `put()` is called, so later changes are not
+   included. This is also why the cloning cost lands on the main thread, as measured in the
+   experiment.
+5. **Safari may delete the data.** Storage written by script for a site that has not been visited
+   for seven days can be deleted, except for apps added to the Home Screen. Sync the notes to a
+   server, invite the user to add the app to the Home Screen if offline mode matters, and make sure
+   the app recovers cleanly if the database is empty on launch.
+:::
+
 ## Primary sources
 
 - [Storage Standard](https://storage.spec.whatwg.org/): buckets, best-effort vs persistent,
