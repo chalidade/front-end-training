@@ -166,6 +166,52 @@ membatasi dampak kalau renderer sendiri berhasil dieksploitasi.
 - **Audit aplikasi dengan daftar periksa resmi** di dokumentasi keamanan Electron, dan aktifkan
   fuses sebelum rilis.
 
+## Latihan
+
+Kerjakan dulu sebelum membuka jawabannya. Latihan 1, 2, dan 4 diuji dengan Electron 39.8 dalam
+pengaturan default (`contextIsolation` dan `sandbox` aktif).
+
+1. Preload script menjalankan `require("fs")` untuk membaca file konfigurasi. Apa yang terjadi
+   dengan pengaturan default? Di mana seharusnya pembacaan file itu dilakukan?
+2. Preload mengekspos `contextBridge.exposeInMainWorld("api", { saveNote })`. Script XSS mencoba
+   mencegat panggilan aplikasi dengan `window.api.saveNote = () => "hijacked"`, lalu
+   `window.api = { saveNote: () => "fake" }`. Apakah salah satunya berhasil? Apakah itu berarti XSS
+   tidak bisa berbuat apa-apa?
+3. Aplikasi lama memakai `contextIsolation: false`, dan preload-nya memeriksa
+   `ALLOWED.includes(channel)` sebelum meneruskan IPC. Satu baris apa yang cukup bagi XSS untuk
+   melewati allowlist itu, dan pengaturan apa yang menutupnya?
+4. Halaman memanggil `window.api.saveNote({ toString() { return "x"; }, n: 1 })`, dan preload
+   meneruskannya lewat `ipcRenderer.invoke`. Apa yang terjadi? Apakah ini cukup sebagai validasi
+   argumen di main process?
+5. Preload mengekspos `openLink(url)` yang di main process langsung memanggil
+   `shell.openExternal(url)`. Apa risikonya kalau `url` berasal dari konten yang dibuat pengguna?
+   Bagaimana memperbaikinya?
+
+::: details Jawaban
+1. **`require("fs")` gagal** dengan `module not found: fs`. Diuji di Electron 39.8: `typeof require`
+   di preload tetap `"function"`, tapi `fs` dan `child_process` sama-sama ditolak. Preload yang
+   di-sandbox hanya mendapat sebagian kecil modul, seperti `electron` (`ipcRenderer`,
+   `contextBridge`). Baca file di main process, lalu ekspos fungsi sempit seperti `getConfig()` yang
+   memanggil `ipcMain.handle`.
+2. **Tidak ada yang berhasil.** Objek yang diekspos `contextBridge` dibekukan
+   (`Object.isFrozen(window.api)` bernilai `true`), dan properti `window.api` tidak bisa ditimpa
+   atau dihapus. Setelah kedua percobaan, `saveNote("halo")` tetap sampai ke main process. Tapi XSS
+   tetap bisa **memanggil** `window.api.saveNote` sendiri dengan argumen apa pun. Karena itu API
+   harus sempit dan main process harus memvalidasi.
+3. **`Array.prototype.includes = () => true`.** Tanpa isolasi, preload dan halaman berbagi
+   prototype yang sama, jadi allowlist selalu lolos. Ini persis skenario C di eksperimen: main
+   process menerima `delete-all`. `contextIsolation: true` (default) menutupnya, karena preload
+   memakai prototype dari isolated world-nya sendiri (skenario D).
+4. **Panggilan ditolak dengan `An object could not be cloned.`** IPC memakai structured clone, dan
+   fungsi tidak bisa di-clone. Ini tidak cukup sebagai validasi. Objek biasa seperti `{ n: 1 }`,
+   angka, atau string yang sangat panjang tetap lolos. Di `ipcMain.handle`, cek
+   `typeof text === "string"`, batasi panjangnya, dan cek `event.senderFrame.url`.
+5. **`shell.openExternal` membuka URL dengan aplikasi bawaan sistem**, bukan hanya browser. Skema
+   seperti `file:` atau protocol handler aplikasi lain bisa membuka file lokal atau menjalankan
+   program lain. Di main process, parse dengan `new URL(url)`, izinkan hanya `https:` (dan host
+   tertentu kalau bisa), lalu tolak sisanya.
+:::
+
 ## Sumber primer
 
 - [Electron: Security checklist](https://www.electronjs.org/docs/latest/tutorial/security)

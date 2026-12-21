@@ -164,6 +164,51 @@ is exploited.
 - **Audit apps with the official checklist** in the Electron security docs, and enable fuses before
   release.
 
+## Exercises
+
+Try them before opening the answers. Exercises 1, 2, and 4 were tested with Electron 39.8 on default
+settings (`contextIsolation` and `sandbox` on).
+
+1. A preload script runs `require("fs")` to read a config file. What happens with the default
+   settings? Where should that file read happen instead?
+2. The preload exposes `contextBridge.exposeInMainWorld("api", { saveNote })`. An XSS script tries to
+   intercept the app's calls with `window.api.saveNote = () => "hijacked"`, then
+   `window.api = { saveNote: () => "fake" }`. Does either one work? Does that mean XSS can do nothing?
+3. An old app uses `contextIsolation: false`, and its preload checks `ALLOWED.includes(channel)`
+   before forwarding IPC. What single line is enough for XSS to get past that allowlist, and which
+   setting closes the hole?
+4. The page calls `window.api.saveNote({ toString() { return "x"; }, n: 1 })`, and the preload
+   forwards it through `ipcRenderer.invoke`. What happens? Is that enough argument validation for the
+   main process?
+5. The preload exposes `openLink(url)`, which the main process passes straight to
+   `shell.openExternal(url)`. What is the risk if `url` comes from user-generated content? How do you
+   fix it?
+
+::: details Answers
+1. **`require("fs")` fails** with `module not found: fs`. Tested in Electron 39.8: `typeof require`
+   in the preload is still `"function"`, but both `fs` and `child_process` are refused. A sandboxed
+   preload only gets a small set of modules, such as `electron` (`ipcRenderer`, `contextBridge`).
+   Read the file in the main process, then expose a narrow function such as `getConfig()` backed by
+   `ipcMain.handle`.
+2. **Neither works.** The object exposed by `contextBridge` is frozen
+   (`Object.isFrozen(window.api)` is `true`), and the `window.api` property cannot be overwritten or
+   deleted. After both attempts, `saveNote("halo")` still reaches the main process. But XSS can still
+   **call** `window.api.saveNote` itself with any argument. That is why the API must be narrow and
+   the main process must validate.
+3. **`Array.prototype.includes = () => true`.** Without isolation, the preload and the page share the
+   same prototypes, so the allowlist always passes. This is scenario C in the experiment: the main
+   process receives `delete-all`. `contextIsolation: true` (the default) closes it, because the
+   preload uses the prototypes of its own isolated world (scenario D).
+4. **The call is rejected with `An object could not be cloned.`** IPC uses structured clone, and
+   functions cannot be cloned. That is not enough validation. A plain object such as `{ n: 1 }`, a
+   number, or a huge string still gets through. In `ipcMain.handle`, check
+   `typeof text === "string"`, cap its length, and check `event.senderFrame.url`.
+5. **`shell.openExternal` opens the URL with the system's default handler**, not just the browser.
+   Schemes such as `file:` or other apps' protocol handlers can open local files or launch other
+   programs. In the main process, parse with `new URL(url)`, allow only `https:` (and specific hosts
+   where possible), and reject the rest.
+:::
+
 ## Primary sources
 
 - [Electron: Security checklist](https://www.electronjs.org/docs/latest/tutorial/security)
