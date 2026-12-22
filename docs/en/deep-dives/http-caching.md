@@ -128,6 +128,47 @@ with a Chromium experiment showing which files actually get requested again.
 - A Service Worker adds a cache layer you control, and also a new way to serve stale versions. Make
   sure you have a clear update strategy.
 
+## Exercises
+
+Try them before opening the answers. Exercises 2 to 4 can be reproduced with a small Node server like
+the one in step 3 of the experiment.
+
+1. `index.html` is sent with `Cache-Control: max-age=3600`. A user opens it at 09:45, and the team
+   deploys at 10:00. If the user opens the site again through normal navigation at 10:10, which
+   version do they see? Can the server force them to fetch the new one?
+2. A page is sent with `Cache-Control: no-cache` and `ETag: "p1"`, and its content has not changed.
+   When the user opens the page again, how many requests for that document reach the server, and
+   which status does the server send?
+3. `h.js` is sent without `Cache-Control` or `Expires`, only with a `Last-Modified` date 30 days
+   ago. Its content changes under the same URL. On the next visit, does the browser ask the server
+   about `h.js`?
+4. A page loads `a.js` with `Cache-Control: max-age=60` (no `immutable`). Within 60 seconds, the user
+   presses a normal reload (not a hard reload) in Chrome. Is `a.js` revalidated?
+5. The `/api/me` endpoint returns the user's profile with `Cache-Control: public, max-age=60`, and the
+   site sits behind a CDN. What can go wrong? What is the correct header?
+
+::: details Answers
+1. **The old version, until 10:45.** The cached copy stays fresh for 3,600 seconds from 09:45, so a
+   normal navigation does not ask the server at all. The server cannot recall a cache that already
+   sits in the browser. Only a hard reload by the user, or the end of the freshness lifetime, shows
+   the new version. That is why HTML should be `no-cache`.
+2. **One request, answered with `304`.** Measured in Chromium 158: the second visit sends
+   `If-None-Match: "p1"`, and the server replies `304` with no body. `no-cache` means the response is
+   still stored, but it must be revalidated every time before it is used.
+3. **No.** Without `max-age` or `Expires`, the browser uses heuristic freshness based on
+   `Last-Modified`, usually about 10% of the file's age, so about 3 days. In Chromium 158, `h.js` was
+   not requested at all on the second visit, while the document was revalidated. The user keeps the
+   old version until the heuristic lifetime runs out. Always send `Cache-Control` explicitly.
+4. **No.** Measured in Chromium 158: after the reload, the server only received the revalidation for
+   the document (`304`), and `a.js`, `h.js`, and `i.js` were not requested at all. Chrome only
+   revalidates the main document on reload, so in practice `immutable` only matters in other
+   browsers such as Firefox.
+5. **The CDN can store one user's profile and serve it to other users** for 60 seconds, because
+   `public` allows shared caches to store it. Use `Cache-Control: private, no-cache` (or `no-store`
+   if the data is sensitive). Adding `Vary: Cookie` is not a good fix, because it almost disables
+   the CDN cache and still depends on how the CDN is configured.
+:::
+
 ## Primary sources
 
 - [RFC 9111: HTTP Caching](https://www.rfc-editor.org/rfc/rfc9111)
