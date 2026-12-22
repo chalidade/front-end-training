@@ -129,6 +129,49 @@ lengkap dengan eksperimen Chromium yang menunjukkan file mana yang benar-benar d
 - Service Worker menambah lapisan cache yang kamu kendalikan sendiri, dan juga menambah cara
   baru untuk menyajikan versi lama. Pastikan ada strategi update yang jelas.
 
+## Latihan
+
+Kerjakan dulu sebelum membuka jawabannya. Latihan 2 sampai 4 bisa dicoba dengan server Node kecil
+seperti di Eksperimen langkah 3.
+
+1. `index.html` dikirim dengan `Cache-Control: max-age=3600`. Seorang pengguna membukanya pukul
+   09.45, lalu tim melakukan deploy pukul 10.00. Kalau pengguna itu membuka situs lagi lewat
+   navigasi biasa pukul 10.10, versi mana yang ia lihat? Bisakah server memaksanya mengambil versi
+   baru?
+2. Halaman dikirim dengan `Cache-Control: no-cache` dan `ETag: "p1"`, dan isinya tidak berubah.
+   Saat pengguna membuka halaman itu lagi, berapa request yang sampai ke server untuk dokumen itu,
+   dan status apa yang dikirim server?
+3. `h.js` dikirim tanpa `Cache-Control` maupun `Expires`, hanya dengan `Last-Modified` 30 hari lalu.
+   Isi file diubah dengan URL yang sama. Pada kunjungan berikutnya, apakah browser bertanya ke server
+   soal `h.js`?
+4. Halaman memuat `a.js` dengan `Cache-Control: max-age=60` (tanpa `immutable`). Dalam 60 detik,
+   pengguna menekan reload biasa (bukan hard reload) di Chrome. Apakah `a.js` direvalidasi?
+5. Endpoint `/api/me` mengembalikan profil pengguna dengan `Cache-Control: public, max-age=60`, dan
+   situs berada di belakang CDN. Apa yang bisa salah? Header apa yang benar?
+
+::: details Jawaban
+1. **Versi lama, sampai pukul 10.45.** Salinan di cache masih segar selama 3.600 detik sejak
+   pukul 09.45, jadi navigasi biasa tidak bertanya ke server sama sekali. Server tidak bisa menarik
+   kembali cache yang sudah ada di browser. Hanya hard reload dari pengguna, atau habisnya masa
+   segar, yang membuat versi baru terlihat. Karena itu HTML sebaiknya `no-cache`.
+2. **Satu request, dijawab `304`.** Diukur di Chromium 158: kunjungan kedua mengirim
+   `If-None-Match: "p1"`, dan server membalas `304` tanpa body. `no-cache` berarti respons tetap
+   disimpan, tapi harus direvalidasi setiap kali sebelum dipakai.
+3. **Tidak.** Tanpa `max-age` atau `Expires`, browser memakai heuristic freshness dari
+   `Last-Modified`, biasanya sekitar 10% dari umur file, jadi sekitar 3 hari. Di Chromium 158, `h.js`
+   tidak diminta sama sekali pada kunjungan kedua, sedangkan dokumennya direvalidasi. Pengguna tetap
+   memakai versi lama sampai masa segar heuristiknya habis. Selalu kirim `Cache-Control` secara
+   eksplisit.
+4. **Tidak.** Diukur di Chromium 158: setelah reload, server hanya menerima revalidasi untuk dokumen
+   (`304`), sedangkan `a.js`, `h.js`, dan `i.js` tidak diminta sama sekali. Chrome hanya
+   merevalidasi dokumen utama saat reload, jadi `immutable` di Chrome praktis hanya berpengaruh di
+   browser lain seperti Firefox.
+5. **CDN bisa menyimpan profil satu pengguna lalu menyajikannya ke pengguna lain** selama 60 detik,
+   karena `public` mengizinkan shared cache menyimpannya. Pakai `Cache-Control: private, no-cache`
+   (atau `no-store` kalau datanya sensitif). Menambah `Vary: Cookie` bukan perbaikan yang baik,
+   karena itu hampir sama dengan mematikan cache CDN dan tetap bergantung pada konfigurasi CDN.
+:::
+
 ## Sumber primer
 
 - [RFC 9111: HTTP Caching](https://www.rfc-editor.org/rfc/rfc9111)
