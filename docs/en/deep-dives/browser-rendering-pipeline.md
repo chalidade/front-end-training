@@ -68,6 +68,49 @@ even while the main thread is busy running JavaScript.
 - Use `will-change` sparingly, not on every element.
 - Use `contain` and `content-visibility` to limit the scope of layout/paint work.
 
+## Exercises
+
+Try them before opening the answers. The numbers in answers 1 to 3 were measured in Chromium 158
+using the `LayoutCount` and `RecalcStyleCount` metrics from the Chrome DevTools Protocol, on a page
+with one box and 1,000 `.item` elements.
+
+1. For each change below, which stages run again: (a) changing `color` and `background`,
+   (b) changing `width`, (c) changing `transform` from `translateX(40px)` to `translateX(60px)`?
+2. How many layouts happen in the "bad" version of Experiment 2 with 1,000 elements, and how many in
+   the "good" version? How big is the difference in duration?
+3. Inside a 200-iteration loop, code writes `box.style.width`, then reads one of: (a)
+   `box.offsetWidth`, (b) `getComputedStyle(box).color`, (c) `getComputedStyle(box).width`. Which
+   ones force a layout on every iteration? What if the code writes `color` and then reads
+   `offsetWidth`?
+4. The main thread runs a heavy loop for 2 seconds. The page has two CSS animations: one moves
+   `transform`, the other moves `left`. Which one keeps moving, and why?
+5. A developer adds `will-change: transform` to all 1,000 cards on a page so that "everything is
+   smooth". What is the risk?
+
+::: details Answers
+1. **(a) Style and paint, no layout. (b) Style, layout, and paint. (c) Only style and composite.**
+   Measured: (a) `layouts+0`, (b) `layouts+1`, (c) `layouts+0`. Note: setting `transform` on an
+   element **for the first time** still triggers one layout (measured `layouts+1`), because the
+   element becomes a new stacking context and containing block. Later value changes no longer
+   trigger layout.
+2. **1,000 layouts versus 1 layout.** The interleaved read-write version recorded `layouts+1000`
+   and took 165.1 ms, far above the 50 ms long-task threshold. The read-first-then-write version
+   recorded `layouts+1` and finished in 1.4 ms.
+3. **(a) and (c) force a layout on every iteration**, measured `layouts+199` and `layouts+200`,
+   because both need up-to-date geometry. **(b) only forces a style recalculation** (measured
+   `styles+200` but `layouts+1`, the normal layout in the next frame), because `color` does not
+   depend on geometry. Writing `color` and then reading `offsetWidth` recorded `layouts+0`: a color
+   change does not dirty layout, so there is nothing to recompute.
+4. **The `transform` animation keeps moving, the `left` animation freezes.** `transform` (and
+   `opacity`) animations on their own layer run on the compositor thread, so they do not wait for
+   the main thread. `left` needs layout and paint on the main thread, which is busy. You can see
+   this in Experiment 3.
+5. **Every card may be promoted to its own layer**, so GPU memory grows and the compositor has to
+   manage thousands of layers. The page can end up slower, especially on low-end devices. Apply
+   `will-change` only to elements that are about to animate, just before the animation starts, and
+   remove it afterwards.
+:::
+
 ## Primary sources
 
 - [Chrome: Inside look at modern web browser (parts 1–4)](https://developer.chrome.com/blog/inside-browser-part1)

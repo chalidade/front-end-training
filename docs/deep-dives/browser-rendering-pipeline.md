@@ -68,6 +68,50 @@ meskipun main thread sedang sibuk menjalankan JavaScript.
 - Gunakan `will-change` seperlunya, bukan di semua elemen.
 - Gunakan `contain` dan `content-visibility` untuk membatasi area kerja layout/paint.
 
+## Latihan
+
+Kerjakan dulu sebelum membuka jawabannya. Angka di jawaban 1 sampai 3 diukur di Chromium 158
+lewat metrik `LayoutCount` dan `RecalcStyleCount` dari Chrome DevTools Protocol, pada halaman
+dengan satu kotak dan 1.000 elemen `.item`.
+
+1. Untuk setiap perubahan berikut, tahap mana yang dijalankan ulang: (a) mengganti `color` dan
+   `background`, (b) mengganti `width`, (c) mengganti `transform` dari `translateX(40px)` ke
+   `translateX(60px)`?
+2. Berapa kali layout terjadi pada versi "buruk" Eksperimen 2 dengan 1.000 elemen, dan berapa kali
+   pada versi "baik"? Seberapa besar beda durasinya?
+3. Di dalam loop 200 iterasi, kode menulis `box.style.width`, lalu membaca salah satu dari:
+   (a) `box.offsetWidth`, (b) `getComputedStyle(box).color`, (c) `getComputedStyle(box).width`.
+   Mana yang memaksa layout di setiap iterasi? Bagaimana kalau yang ditulis adalah `color`, lalu
+   dibaca `offsetWidth`?
+4. Main thread menjalankan loop berat selama 2 detik. Di halaman ada dua animasi CSS: satu
+   menggerakkan `transform`, satu menggerakkan `left`. Mana yang tetap bergerak, dan kenapa?
+5. Seorang developer menambahkan `will-change: transform` ke semua 1.000 kartu di halaman supaya
+   "semuanya mulus". Apa risikonya?
+
+::: details Jawaban
+1. **(a) Style dan paint, tanpa layout. (b) Style, layout, dan paint. (c) Hanya style dan
+   composite.** Terukur: (a) `layouts+0`, (b) `layouts+1`, (c) `layouts+0`. Catatan: memasang
+   `transform` untuk **pertama kali** pada elemen tetap memicu satu layout (terukur `layouts+1`),
+   karena elemen itu menjadi stacking context dan containing block baru. Perubahan nilai
+   berikutnya tidak lagi memicu layout.
+2. **1.000 layout versus 1 layout.** Versi baca-tulis bergantian mencatat `layouts+1000` dan
+   memakan 165,1 ms, jauh di atas batas long task 50 ms. Versi baca dulu lalu tulis mencatat
+   `layouts+1` dan selesai dalam 1,4 ms.
+3. **(a) dan (c) memaksa layout setiap iterasi**, terukur `layouts+199` dan `layouts+200`, karena
+   keduanya butuh geometri yang sudah dihitung. **(b) hanya memaksa recalculate style** (terukur
+   `styles+200` tetapi `layouts+1`, yaitu layout normal di frame berikutnya), karena `color` tidak
+   bergantung pada geometri. Menulis `color` lalu membaca `offsetWidth` mencatat `layouts+0`:
+   perubahan warna tidak membuat layout kotor, jadi tidak ada yang perlu dihitung ulang.
+4. **Animasi `transform` tetap bergerak, animasi `left` membeku.** Animasi `transform` (dan
+   `opacity`) pada layer sendiri dijalankan di compositor thread, jadi tidak menunggu main thread.
+   `left` membutuhkan layout dan paint di main thread, yang sedang sibuk. Ini bisa dilihat di
+   Eksperimen 3.
+5. **Setiap kartu bisa dipromosikan ke layer sendiri**, sehingga memori GPU membengkak dan
+   compositor harus mengelola ribuan layer. Halaman bisa menjadi lebih lambat, terutama di perangkat
+   murah. Pasang `will-change` hanya pada elemen yang akan dianimasikan, sesaat sebelum animasi
+   dimulai, lalu lepas setelah selesai.
+:::
+
 ## Sumber primer
 
 - [Chrome: Inside look at modern web browser (bagian 1–4)](https://developer.chrome.com/blog/inside-browser-part1)
