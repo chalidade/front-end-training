@@ -148,6 +148,42 @@ stylesheet di dokumen (`<link>`, `<style>`, `@import`), bukan urutan file selesa
   bukan untuk menyelesaikan konflik.
 - Saat debugging, baca cascade dari atas: origin, lalu layer, baru specificity.
 
+## Latihan
+
+Kerjakan dulu sebelum membuka jawabannya. Semua jawaban dicek dengan `getComputedStyle` di
+Chromium 158.
+
+1. Pada Eksperimen 1, warna apa yang dipakai `<p class="title">`? Lalu setelah `!important`
+   ditambahkan ke deklarasi di layer `base` dan `components` (tetapi tidak ke `p { color: blue }`),
+   warna apa yang menang?
+2. Elemen `<p class="b c">` dikenai `:is(#a, .b) { color: red }` dan `.b.c { color: green }`.
+   Elemen itu tidak punya `id="a"`. Warna apa yang dipakai?
+3. Elemen `<p id="x" class="a">` dikenai `#x { color: red }` dan
+   `.a.a.a.a.a.a.a.a.a.a.a { color: green }` (sebelas class). Mana yang menang?
+4. Elemen `<p class="x" style="color: green">` dikenai `.x { color: red !important }`. Warna apa
+   yang dipakai? Bukankah atribut `style` "paling kuat"?
+5. Dengan `@scope (.light) { a { color: black } }` lalu `@scope (.dark) { a { color: white } }`,
+   warna apa yang dipakai link di `<div class="dark"><div class="light"><a>`?
+
+::: details Jawaban
+1. **Biru, lalu merah.** Untuk deklarasi normal, style tanpa layer mengalahkan semua layer, jadi
+   `p { color: blue }` menang walaupun specificity-nya paling rendah. Setelah `!important`, urutan
+   layer terbalik: layer yang dideklarasikan paling awal (`base`) menang, dan `!important` di layer
+   mana pun mengalahkan deklarasi normal tanpa layer. Hasil terukur: `rgb(0, 0, 255)`, lalu
+   `rgb(255, 0, 0)`.
+2. **Merah.** `:is()` bernilai specificity argumen yang paling spesifik, yaitu `#a` (1,0,0),
+   walaupun yang benar-benar cocok adalah `.b`. Itu mengalahkan `.b.c` (0,2,0). Kalau ingin selector
+   yang mudah ditimpa, pakai `:where()`.
+3. **`#x` (merah).** Specificity dibandingkan per kolom dari kiri, tanpa "overflow". Sebelas class
+   tetap (0,11,0), yang kalah dari (1,0,0).
+4. **Merah.** Atribut `style` hanya menang dari selector lain pada origin dan importance yang sama.
+   `!important` memindahkan deklarasi `.x` ke origin yang lebih kuat (author `!important`), dan
+   langkah origin dan importance dievaluasi sebelum langkah element-attached.
+5. **Hitam** (`rgb(0, 0, 0)`). Specificity kedua aturan sama, jadi scope proximity menentukan:
+   root `.light` lebih dekat ke link daripada `.dark`. Urutan penulisan baru dipakai kalau
+   proximity juga seri.
+:::
+
 ## Sumber primer
 
 - [CSS Cascading and Inheritance Level 5](https://www.w3.org/TR/css-cascade-5/) dan
