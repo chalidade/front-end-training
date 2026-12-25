@@ -142,6 +142,41 @@ document (`<link>`, `<style>`, `@import`), not the order in which files finish d
   resolving conflicts.
 - When debugging, read the cascade top-down: origin, then layer, then specificity.
 
+## Exercises
+
+Try them before opening the answers. Every answer was checked with `getComputedStyle` in
+Chromium 158.
+
+1. In Experiment 1, which color does `<p class="title">` get? After adding `!important` to the
+   declarations in the `base` and `components` layers (but not to `p { color: blue }`), which color
+   wins?
+2. A `<p class="b c">` element matches `:is(#a, .b) { color: red }` and `.b.c { color: green }`. The
+   element has no `id="a"`. Which color is used?
+3. A `<p id="x" class="a">` element matches `#x { color: red }` and
+   `.a.a.a.a.a.a.a.a.a.a.a { color: green }` (eleven classes). Which one wins?
+4. A `<p class="x" style="color: green">` element matches `.x { color: red !important }`. Which color
+   is used? Isn't the `style` attribute "the strongest"?
+5. With `@scope (.light) { a { color: black } }` followed by `@scope (.dark) { a { color: white } }`,
+   which color does the link in `<div class="dark"><div class="light"><a>` get?
+
+::: details Answers
+1. **Blue, then red.** For normal declarations, unlayered styles beat every layer, so
+   `p { color: blue }` wins despite having the lowest specificity. With `!important`, the layer order
+   flips: the layer declared first (`base`) wins, and `!important` in any layer beats a normal
+   unlayered declaration. Measured: `rgb(0, 0, 255)`, then `rgb(255, 0, 0)`.
+2. **Red.** `:is()` takes the specificity of its most specific argument, `#a` (1,0,0), even though
+   what actually matches is `.b`. That beats `.b.c` (0,2,0). If you want a selector that is easy to
+   override, use `:where()`.
+3. **`#x` (red).** Specificity is compared column by column from the left, with no "overflow".
+   Eleven classes are still (0,11,0), which loses to (1,0,0).
+4. **Red.** The `style` attribute only beats other selectors at the same origin and importance.
+   `!important` moves the `.x` declaration to a stronger origin (author `!important`), and the
+   origin-and-importance step is evaluated before the element-attached step.
+5. **Black** (`rgb(0, 0, 0)`). Both rules have the same specificity, so scope proximity decides: the
+   `.light` root is closer to the link than `.dark`. Order of appearance is only used if proximity
+   is also tied.
+:::
+
 ## Primary sources
 
 - [CSS Cascading and Inheritance Level 5](https://www.w3.org/TR/css-cascade-5/) and
