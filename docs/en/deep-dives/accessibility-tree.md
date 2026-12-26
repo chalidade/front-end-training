@@ -162,6 +162,46 @@ the one that changes how people write HTML the most.
 - Test with the accessibility tree (DevTools, `ariaSnapshot`) in CI and with a real screen reader
   regularly. Automated linters only catch a small share of problems.
 
+## Exercises
+
+Try them before opening the answers. Every answer was tested in Chromium 158 with Playwright
+(`ariaSnapshot()` for the tree, `keyboard.press` and `mouse.click` for the behavior).
+
+1. What is the accessible name of this button?
+   ```html
+   <span id="t" hidden>Hapus file</span>
+   <button aria-labelledby="t" aria-label="X" title="Judul">🗑</button>
+   ```
+2. A navigation menu uses `<a href="/profil" role="button">Profil</a>`. What does a screen reader
+   announce, and why is that a problem?
+3. Focus is on `<div role="button" tabindex="0" onclick="save()">Simpan</div>`, and the user presses
+   Enter and then Space. How many times is `save()` called? What about a plain `<button>`?
+4. Compare `<button disabled>` with `<div role="button" tabindex="0" aria-disabled="true">`. Both show
+   up as `[disabled]` in the accessibility tree. How do they differ when clicked with a mouse and
+   when the user presses Tab?
+5. What name is computed for `<button><svg></svg></button>` and for
+   `<input placeholder="Cari produk">`? Is either one good enough?
+
+::: details Answers
+1. **"Hapus file".** `aria-labelledby` comes first in the accname order and beats `aria-label`,
+   `title`, and text content. The referenced element may be hidden (`hidden`). Snapshot:
+   `button "Hapus file"`.
+2. **"Profil, button"** (snapshot: `button "Profil"`). Users expect an action on the current page,
+   not navigation, and the link also disappears from the screen reader's list of links. Wrong ARIA
+   is worse than no ARIA. Remove `role="button"` and keep it a link.
+3. **Zero times.** `role="button"` only changes the role in the tree. The browser does not add
+   keyboard activation, so Enter and Space do not fire `click`. Tested: the `<div role="button">`
+   recorded 0 clicks, the `<button>` recorded 2 (one from Enter, one from Space).
+4. **`aria-disabled` prevents nothing.** A mouse click on the `div` still calls the handler (measured
+   1 click), and the `div` stays in the Tab order. `<button disabled>` fires no click (0) and is
+   skipped by Tab. If you use `aria-disabled`, you must ignore clicks and keys yourself. The upside is
+   that the control stays focusable, so users can discover that it exists.
+5. **The icon button has no name** (snapshot: `button:` with no text), so a screen reader only
+   announces "button". The input gets the name `"Cari produk"` from `placeholder` as a last resort,
+   but the placeholder disappears once the user types and often has low contrast. Give the button an
+   `aria-label` (or visually hidden text) and give the input a real `<label>`.
+:::
+
 ## Primary sources
 
 - [WAI-ARIA 1.2](https://www.w3.org/TR/wai-aria-1.2/)

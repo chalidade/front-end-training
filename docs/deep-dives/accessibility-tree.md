@@ -163,6 +163,47 @@ paling mengubah cara kita menulis HTML.
 - Uji dengan accessibility tree (DevTools, `ariaSnapshot`) di CI dan dengan screen reader sungguhan
   secara berkala. Linter otomatis hanya menangkap sebagian kecil masalah.
 
+## Latihan
+
+Kerjakan dulu sebelum membuka jawabannya. Semua jawaban diuji di Chromium 158 dengan Playwright
+(`ariaSnapshot()` untuk pohonnya, `keyboard.press` dan `mouse.click` untuk perilakunya).
+
+1. Apa accessible name tombol ini?
+   ```html
+   <span id="t" hidden>Hapus file</span>
+   <button aria-labelledby="t" aria-label="X" title="Judul">🗑</button>
+   ```
+2. Menu navigasi memakai `<a href="/profil" role="button">Profil</a>`. Apa yang diumumkan screen
+   reader, dan kenapa itu masalah?
+3. Fokus ada di `<div role="button" tabindex="0" onclick="save()">Simpan</div>`, lalu pengguna
+   menekan Enter dan Spasi. Berapa kali `save()` dipanggil? Bagaimana dengan `<button>` biasa?
+4. `<button disabled>` dibandingkan dengan `<div role="button" tabindex="0" aria-disabled="true">`.
+   Di accessibility tree keduanya tercatat `[disabled]`. Apa bedanya saat diklik mouse dan saat
+   pengguna menekan Tab?
+5. Apa nama yang dihitung untuk `<button><svg></svg></button>` dan untuk
+   `<input placeholder="Cari produk">`? Apakah keduanya cukup?
+
+::: details Jawaban
+1. **"Hapus file".** `aria-labelledby` berada paling atas di urutan accname dan mengalahkan
+   `aria-label`, `title`, maupun isi teks. Elemen yang dirujuk boleh tersembunyi (`hidden`).
+   Snapshot: `button "Hapus file"`.
+2. **"Tombol Profil"** (snapshot: `button "Profil"`). Pengguna mengharapkan aksi di halaman ini,
+   bukan pindah halaman, dan link itu juga hilang dari daftar link screen reader. ARIA yang salah
+   lebih buruk daripada tidak ada ARIA. Hapus `role="button"` dan biarkan tetap link.
+3. **Nol kali.** `role="button"` hanya mengubah role di pohon. Browser tidak menambahkan aktivasi
+   keyboard, jadi Enter dan Spasi tidak memicu `click`. Diuji: `<div role="button">` mencatat 0
+   klik, `<button>` mencatat 2 klik (satu dari Enter, satu dari Spasi).
+4. **`aria-disabled` tidak mencegah apa pun.** Klik mouse pada `div` tetap memanggil handler
+   (terukur 1 klik), dan `div` itu tetap masuk urutan Tab. `<button disabled>` tidak memicu klik
+   (0) dan dilewati saat Tab. Kalau memakai `aria-disabled`, kamu sendiri yang harus mengabaikan
+   klik dan tombol keyboard. Kelebihannya, kontrol tetap bisa difokus sehingga pengguna bisa tahu
+   kontrol itu ada.
+5. **Tombol ikon tidak punya nama** (snapshot: `button:` tanpa teks), jadi screen reader hanya
+   mengumumkan "tombol". Input mendapat nama `"Cari produk"` dari `placeholder` sebagai jalan
+   terakhir, tapi placeholder hilang saat pengguna mengetik dan sering kontrasnya rendah. Beri tombol
+   `aria-label` (atau teks tersembunyi secara visual) dan beri input `<label>` sungguhan.
+:::
+
 ## Sumber primer
 
 - [WAI-ARIA 1.2](https://www.w3.org/TR/wai-aria-1.2/)
