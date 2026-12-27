@@ -269,6 +269,63 @@ lebih banyak (DOM, React, dan lainnya). Mematikan `skipLibCheck` membuat waktu p
 - **Ukur sebelum mengoptimalkan type checking.** `--extendedDiagnostics` menunjukkan di mana
   waktunya habis, dan `skipLibCheck` biasanya menjadi langkah pertama yang paling besar dampaknya.
 
+## Latihan
+
+Kerjakan dulu sebelum membuka jawabannya. Jawaban diuji dengan `tsc` 5.9.3
+(`--strict --lib es2022,dom`) dan Node 22.
+
+1. Baris mana yang error, dan kenapa hanya satu?
+   ```ts
+   interface Point { x: number; y: number }
+   const p1: Point = { x: 1, y: 2, z: 3 };
+   const o = { x: 1, y: 2, z: 3 };
+   const p2: Point = o;
+   ```
+2. Kode ini lolos `tsc --strict`. Apa yang terjadi saat dijalankan, dan opsi apa yang membuat
+   checker menangkapnya?
+   ```ts
+   const arr: number[] = [];
+   const n = arr[0];
+   n.toFixed();
+   ```
+3. Mana yang ditolak checker, dan kenapa hasilnya berbeda padahal fungsinya sama?
+   ```ts
+   interface WithMethod { handle(e: Event): void }
+   interface WithProp { handle: (e: Event) => void }
+   const m: WithMethod = { handle(e: MouseEvent) { e.clientX; } };
+   const q: WithProp = { handle: (e: MouseEvent) => { e.clientX; } };
+   ```
+4. File `color.ts` berisi `enum Color { Red, Green }` lalu `console.log(Color.Green)`. Apa yang
+   terjadi saat dijalankan dengan `node --experimental-strip-types color.ts`? Opsi `tsc` apa yang
+   menangkap masalah ini lebih awal?
+5. Dengan `type UserId = number & { readonly __brand: "UserId" }` dan
+   `function getUser(id: UserId)`, apakah `getUser(42)` lolos? Apa nilai `typeof id` di dalam
+   `getUser` saat runtime?
+
+::: details Jawaban
+1. **Hanya `p1` yang error** (`TS2353: Object literal may only specify known properties, and 'z'
+   does not exist in type 'Point'`). Object literal yang langsung di-assign masih *fresh*, jadi
+   excess property check berlaku. `o` sudah disimpan di variabel, jadi aturan struktural biasa yang
+   dipakai: properti tambahan `z` tidak masalah.
+2. **Runtime melempar `TypeError: Cannot read properties of undefined (reading 'toFixed')`.**
+   Tanpa opsi tambahan, `arr[0]` bertipe `number`, bukan `number | undefined`. Dengan
+   `noUncheckedIndexedAccess`, checker memberi `TS18048: 'n' is possibly 'undefined'`. Opsi ini
+   tidak termasuk dalam `strict`, jadi harus diaktifkan sendiri.
+3. **Hanya `q` yang ditolak** (`TS2322: Type '(e: MouseEvent) => void' is not assignable to type
+   '(e: Event) => void'`). Pada properti bertipe fungsi, `strictFunctionTypes` memeriksa parameter
+   secara kontravarian: handler yang hanya menerima `MouseEvent` tidak aman dipanggil dengan `Event`
+   sembarang. Pada sintaks method, parameter tetap bivarian, jadi `m` lolos walaupun sama tidak
+   amannya.
+4. **Node menolak file itu** dengan `ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX: TypeScript enum is not
+   supported in strip-only mode`. `enum` menghasilkan objek runtime, jadi tidak bisa sekadar
+   dihapus. `tsc --erasableSyntaxOnly` memberi `TS1294: This syntax is not allowed when
+   'erasableSyntaxOnly' is enabled`. Ganti dengan objek `as const` plus union tipe.
+5. **`getUser(42)` ditolak** (`TS2345: Argument of type 'number' is not assignable to parameter of
+   type 'UserId'`), sedangkan `getUser(42 as UserId)` lolos. Saat runtime, `typeof id` tetap
+   `"number"`: properti `__brand` hanya ada di level tipe dan hilang setelah type erasure. Karena
+   itu cast ke branded type sebaiknya hanya ada di satu fungsi yang benar-benar memvalidasi nilai.
+:::
+
 ## Sumber primer
 
 - [TypeScript Design Goals](https://github.com/microsoft/TypeScript/wiki/TypeScript-Design-Goals)

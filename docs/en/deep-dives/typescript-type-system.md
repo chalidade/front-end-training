@@ -270,6 +270,62 @@ slower, even though not a single line of your code changed.
 - **Measure before optimizing type checking.** `--extendedDiagnostics` shows where the time goes,
   and `skipLibCheck` is usually the first and biggest win.
 
+## Exercises
+
+Try them before opening the answers. The answers were tested with `tsc` 5.9.3
+(`--strict --lib es2022,dom`) and Node 22.
+
+1. Which line errors, and why only one?
+   ```ts
+   interface Point { x: number; y: number }
+   const p1: Point = { x: 1, y: 2, z: 3 };
+   const o = { x: 1, y: 2, z: 3 };
+   const p2: Point = o;
+   ```
+2. This code passes `tsc --strict`. What happens at runtime, and which option makes the checker
+   catch it?
+   ```ts
+   const arr: number[] = [];
+   const n = arr[0];
+   n.toFixed();
+   ```
+3. Which one does the checker reject, and why do the results differ when the functions are the same?
+   ```ts
+   interface WithMethod { handle(e: Event): void }
+   interface WithProp { handle: (e: Event) => void }
+   const m: WithMethod = { handle(e: MouseEvent) { e.clientX; } };
+   const q: WithProp = { handle: (e: MouseEvent) => { e.clientX; } };
+   ```
+4. `color.ts` contains `enum Color { Red, Green }` followed by `console.log(Color.Green)`. What
+   happens when you run it with `node --experimental-strip-types color.ts`? Which `tsc` option
+   catches the problem earlier?
+5. Given `type UserId = number & { readonly __brand: "UserId" }` and `function getUser(id: UserId)`,
+   does `getUser(42)` compile? What is `typeof id` inside `getUser` at runtime?
+
+::: details Answers
+1. **Only `p1` errors** (`TS2353: Object literal may only specify known properties, and 'z' does not
+   exist in type 'Point'`). An object literal assigned directly is still *fresh*, so the excess
+   property check applies. `o` was stored in a variable first, so the normal structural rule applies:
+   the extra `z` property is fine.
+2. **At runtime it throws `TypeError: Cannot read properties of undefined (reading 'toFixed')`.**
+   Without extra options, `arr[0]` has type `number`, not `number | undefined`. With
+   `noUncheckedIndexedAccess`, the checker reports `TS18048: 'n' is possibly 'undefined'`. The option
+   is not part of `strict`, so you have to turn it on yourself.
+3. **Only `q` is rejected** (`TS2322: Type '(e: MouseEvent) => void' is not assignable to type
+   '(e: Event) => void'`). For function-typed properties, `strictFunctionTypes` checks parameters
+   contravariantly: a handler that only accepts `MouseEvent` is not safe to call with any `Event`.
+   With method syntax, parameters stay bivariant, so `m` passes even though it is just as unsafe.
+4. **Node refuses the file** with `ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX: TypeScript enum is not supported
+   in strip-only mode`. An `enum` produces a runtime object, so it cannot simply be erased.
+   `tsc --erasableSyntaxOnly` reports `TS1294: This syntax is not allowed when 'erasableSyntaxOnly'
+   is enabled`. Replace it with an `as const` object plus a union type.
+5. **`getUser(42)` is rejected** (`TS2345: Argument of type 'number' is not assignable to parameter
+   of type 'UserId'`), while `getUser(42 as UserId)` passes. At runtime, `typeof id` is still
+   `"number"`: the `__brand` property only exists at the type level and disappears with type
+   erasure. That is why the cast to a branded type should live in a single function that actually
+   validates the value.
+:::
+
 ## Primary sources
 
 - [TypeScript Design Goals](https://github.com/microsoft/TypeScript/wiki/TypeScript-Design-Goals)
