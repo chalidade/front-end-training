@@ -342,6 +342,45 @@ the new name". Renames are recomputed from content similarity every time.
 - **Know `HEAD~` from `HEAD@{}`**: `~` walks parents in the commit graph, `@{}` walks the history of
   a ref's positions (the reflog).
 
+## Exercises
+
+Try them before opening the answers. Every answer was tested in a fresh empty repo with
+`git count-objects -v`, `git ls-tree`, and `git reflog`.
+
+1. In an empty repo you create `a/x.txt` and `b/y.txt`, both containing `halo` (with a trailing
+   newline), then run `git add .`. How many objects are in `.git/objects` before committing? How
+   many after `git commit`, and which ones?
+2. Without running Git, how do you compute the blob hash for the content `halo\n`?
+3. After `git commit --amend -m "new message"`, what happens to the old commit? Can you still get it
+   back?
+4. You run `git add f.txt` while it contains `v1`, change the file to `v2`, then run `git commit`
+   without adding again. Which content goes into the commit, and what does `git status` say
+   afterwards?
+5. A 50-line file is moved with `git mv` without changing its content. In another commit it is moved
+   again and its content is fully rewritten. How does `git show -M` display the two commits?
+
+::: details Answers
+1. **One object before the commit, five after.** `git add` writes the blob immediately, and because
+   the contents are identical, both files share **one** blob
+   (`1185b465e5d77cbaf348effaf07b801e63998d17`). The commit adds three trees (root, `a`, `b`) and one
+   commit object, for a total of 5.
+2. **SHA-1 of `"blob <size>\0<content>"`.** For `halo\n` the size is 5 bytes, so the hashed bytes are
+   `blob 5\0halo\n`. Tested with Python's `hashlib.sha1`: the result matches `git hash-object`
+   exactly, `1185b465…`.
+3. **The old commit still exists.** `--amend` creates a new commit with a new hash and moves the
+   branch. `git cat-file -t <old hash>` still answers `commit`, and `git reflog` records both
+   (`HEAD@{1}: commit (initial)` and `HEAD@{0}: commit (amend)`). You can get it back with
+   `git reset --hard HEAD@{1}` until the reflog entry expires and `gc` cleans it up.
+4. **`v1` goes into the commit.** The commit is built from the index, and the index recorded the `v1`
+   blob at `git add` time. The working tree is still `v2`, so `git status --short` shows ` M f.txt`.
+   Use `git commit -a` or `git add` again if you want the latest version.
+5. **The first commit shows as a rename** (`big.txt => renamed.txt`, 0 lines changed). The second
+   shows as **a delete plus an add** (`D renamed.txt`, `A again.txt`), because the content is no
+   longer similar enough (50% by default). Git never records renames; it only infers them from
+   content similarity. Keep renames and large edits in separate commits so history stays easy to
+   follow.
+:::
+
 ## Primary sources
 
 - [Pro Git, chapter 10: Git Internals](https://git-scm.com/book/en/v2/Git-Internals-Plumbing-and-Porcelain)
