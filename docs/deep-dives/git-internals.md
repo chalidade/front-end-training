@@ -337,6 +337,43 @@ dari kemiripan isi.
 - **Pahami `HEAD~` dan `HEAD@{}`**: `~` berjalan lewat parent di graph commit, `@{}` berjalan lewat
   riwayat posisi ref (reflog).
 
+## Latihan
+
+Kerjakan dulu sebelum membuka jawabannya. Semua jawaban diuji di repo kosong baru dengan
+`git count-objects -v`, `git ls-tree`, dan `git reflog`.
+
+1. Di repo kosong, kamu membuat `a/x.txt` dan `b/y.txt` yang isinya sama-sama `halo` (diakhiri
+   newline), lalu menjalankan `git add .`. Berapa objek yang ada di `.git/objects` sebelum commit?
+   Berapa setelah `git commit`, dan objek apa saja?
+2. Tanpa menjalankan Git, bagaimana cara menghitung hash blob untuk isi `halo\n`?
+3. Setelah `git commit --amend -m "pesan baru"`, apa yang terjadi pada commit lama? Apakah masih
+   bisa diambil kembali?
+4. Kamu menjalankan `git add f.txt` saat isinya `v1`, lalu mengubah file menjadi `v2`, lalu
+   `git commit` tanpa `add` lagi. Isi apa yang masuk ke commit, dan apa kata `git status` setelahnya?
+5. File 50 baris di-`git mv` tanpa perubahan isi, lalu di commit lain di-`git mv` lagi sekaligus
+   ditulis ulang seluruh isinya. Bagaimana `git show -M` menampilkan kedua commit itu?
+
+::: details Jawaban
+1. **Satu objek sebelum commit, lima setelahnya.** `git add` langsung menulis blob, dan karena
+   isinya identik, kedua file memakai **satu** blob yang sama
+   (`1185b465e5d77cbaf348effaf07b801e63998d17`). Commit menambah tiga tree (root, `a`, `b`) dan
+   satu objek commit, jadi totalnya 5.
+2. **SHA-1 dari `"blob <ukuran>\0<isi>"`.** Untuk `halo\n` ukurannya 5 byte, jadi yang di-hash
+   adalah `blob 5\0halo\n`. Diuji dengan Python `hashlib.sha1`: hasilnya sama persis dengan
+   `git hash-object`, yaitu `1185b465…`.
+3. **Commit lama tetap ada.** `--amend` membuat commit baru dengan hash baru lalu memindahkan
+   branch. `git cat-file -t <hash lama>` masih menjawab `commit`, dan `git reflog` mencatat keduanya
+   (`HEAD@{1}: commit (initial)` dan `HEAD@{0}: commit (amend)`). Commit lama bisa diambil dengan
+   `git reset --hard HEAD@{1}` sampai entri reflog-nya kedaluwarsa dan `gc` membersihkannya.
+4. **`v1` yang masuk ke commit.** Commit dibangun dari index, dan index mencatat blob `v1` saat
+   `git add`. Working tree tetap `v2`, jadi `git status --short` menampilkan ` M f.txt`. Pakai
+   `git commit -a` atau `git add` lagi kalau ingin versi terbaru.
+5. **Commit pertama terlihat sebagai rename** (`big.txt => renamed.txt`, 0 baris berubah). Commit
+   kedua terlihat sebagai **hapus lalu tambah** (`D renamed.txt`, `A again.txt`), karena isinya tidak
+   lagi cukup mirip (default 50%). Git tidak pernah mencatat rename, ia hanya menebak dari kemiripan
+   isi. Pisahkan rename dan perubahan besar ke commit berbeda supaya history-nya mudah dilacak.
+:::
+
 ## Sumber primer
 
 - [Pro Git, bab 10: Git Internals](https://git-scm.com/book/en/v2/Git-Internals-Plumbing-and-Porcelain)
