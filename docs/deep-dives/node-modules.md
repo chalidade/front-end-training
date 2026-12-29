@@ -169,6 +169,47 @@ pnpm-lock.yaml:     express@4.21.2: resolution: {integrity: sha512-28HqgMZA...}
 - **Duplikasi versi di `node_modules` juga berarti duplikasi di bundle** kalau package-nya dipakai di
   browser. Periksa dengan `pnpm why <nama>` atau `npm ls <nama>`.
 
+## Latihan
+
+Kerjakan dulu sebelum membuka jawabannya. Jawaban diuji dengan Node 22 dan pnpm 10 di folder
+sementara.
+
+1. File `/app/src/index.js` memanggil `require("debug")`. Folder mana saja yang dicoba Node, dan
+   dengan urutan apa? Bagaimana cara melihat daftar itu tanpa menebak?
+2. Di proyek npm yang hanya mendeklarasikan `express`, kode aplikasi memanggil `require("debug")`
+   dan berhasil. Kenapa berhasil, versi berapa yang didapat, dan apa yang terjadi kalau proyek yang
+   sama dipasang dengan pnpm?
+3. Package `pkg` punya `"exports": { ".": "./index.js" }` dan file `lib/internal.js`. Apa yang
+   terjadi pada `require("pkg/lib/internal.js")`?
+4. Dua proyek berbeda sama-sama memasang `ms@2.1.3` dengan pnpm. Kamu mengedit
+   `node_modules/ms/index.js` di proyek pertama untuk debugging. Apa efeknya pada proyek kedua?
+5. Seseorang mengubah `"ms": "2.1.3"` menjadi `"ms": "^2.0.0"` di `package.json` tanpa
+   memperbarui lockfile, lalu CI menjalankan `pnpm install --frozen-lockfile`. Apa yang terjadi, dan
+   kenapa itu perilaku yang diinginkan?
+
+::: details Jawaban
+1. **Mulai dari folder file itu, lalu naik satu per satu:** `/app/src/node_modules`,
+   `/app/node_modules`, `/node_modules`. Jalankan `require.resolve.paths("debug")` dari file itu.
+   Diuji: daftar dari `src/index.js` dimulai dengan `.../app/src/node_modules`, lalu
+   `.../app/node_modules`, dan seterusnya sampai root.
+2. **Karena npm meng-hoist dependensi express ke `node_modules` teratas.** Aplikasi mendapat
+   `debug@2.6.9`, versi milik express (lihat Eksperimen). Dengan pnpm, hanya `express` yang ada di
+   tingkat atas, jadi `require("debug")` gagal dengan `MODULE_NOT_FOUND`. Perbaikannya:
+   deklarasikan `debug` di `package.json`. Tanpa itu, kode bisa rusak diam-diam saat express
+   berganti versi dependensi.
+3. **Gagal dengan `ERR_PACKAGE_PATH_NOT_EXPORTED`**, walaupun filenya ada di disk. Begitu package
+   memakai `exports`, hanya path yang tercantum di sana yang boleh di-import. `require("pkg")`
+   tetap berhasil (`"pkg main"`). Ini cara penulis library menyembunyikan file internal.
+4. **Proyek kedua ikut berubah, begitu juga store.** Diuji: `index.js` di kedua proyek punya inode
+   yang sama (`608820`) dengan 4 hardlink (store, repo, dan dua proyek), jadi semuanya adalah satu
+   file yang sama di disk. Untuk perubahan yang disengaja, pakai `pnpm patch`, dan kembalikan editan
+   debugging setelah selesai.
+5. **Instalasi ditolak** dengan `ERR_PNPM_OUTDATED_LOCKFILE: Cannot install with "frozen-lockfile"
+   because pnpm-lock.yaml is not up to date`, disertai keterangan bahwa specifier di lockfile tidak
+   cocok dengan `package.json`. CI sengaja gagal supaya yang terpasang di CI sama persis dengan yang
+   dites developer. Di lingkungan CI, pnpm mengaktifkan `frozen-lockfile` secara default.
+:::
+
 ## Sumber primer
 
 - [Node.js: Modules, loading from `node_modules` folders](https://nodejs.org/api/modules.html#loading-from-node_modules-folders)

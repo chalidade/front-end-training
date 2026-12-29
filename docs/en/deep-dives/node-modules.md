@@ -168,6 +168,46 @@ pnpm-lock.yaml:     express@4.21.2: resolution: {integrity: sha512-28HqgMZA...}
 - **Duplicate versions in `node_modules` also mean duplicates in the bundle** when the package runs in
   the browser. Check with `pnpm why <name>` or `npm ls <name>`.
 
+## Exercises
+
+Try them before opening the answers. The answers were tested with Node 22 and pnpm 10 in temporary
+folders.
+
+1. `/app/src/index.js` calls `require("debug")`. Which folders does Node try, and in what order? How
+   can you see that list without guessing?
+2. In an npm project that only declares `express`, the app code calls `require("debug")` and it
+   works. Why does it work, which version does it get, and what happens if the same project is
+   installed with pnpm?
+3. Package `pkg` has `"exports": { ".": "./index.js" }` and a file `lib/internal.js`. What happens
+   with `require("pkg/lib/internal.js")`?
+4. Two different projects both install `ms@2.1.3` with pnpm. You edit `node_modules/ms/index.js` in
+   the first project for debugging. What happens to the second project?
+5. Someone changes `"ms": "2.1.3"` to `"ms": "^2.0.0"` in `package.json` without updating the
+   lockfile, and CI runs `pnpm install --frozen-lockfile`. What happens, and why is that the behavior
+   you want?
+
+::: details Answers
+1. **It starts at the file's folder and walks up one level at a time:** `/app/src/node_modules`,
+   `/app/node_modules`, `/node_modules`. Run `require.resolve.paths("debug")` from that file. Tested:
+   the list from `src/index.js` starts with `.../app/src/node_modules`, then `.../app/node_modules`,
+   and so on up to the root.
+2. **Because npm hoists express's dependencies to the top-level `node_modules`.** The app gets
+   `debug@2.6.9`, the version express needs (see the experiment). With pnpm, only `express` is at the
+   top level, so `require("debug")` fails with `MODULE_NOT_FOUND`. The fix: declare `debug` in
+   `package.json`. Without it, the code can silently break when express changes its dependencies.
+3. **It fails with `ERR_PACKAGE_PATH_NOT_EXPORTED`**, even though the file exists on disk. Once a
+   package uses `exports`, only the paths listed there can be imported. `require("pkg")` still works
+   (`"pkg main"`). This is how library authors hide internal files.
+4. **The second project changes too, and so does the store.** Tested: `index.js` in both projects has
+   the same inode (`608820`) with 4 hardlinks (store, repo, and the two projects), so they are all
+   one file on disk. For intentional changes, use `pnpm patch`, and undo debugging edits when
+   you are done.
+5. **The install is refused** with `ERR_PNPM_OUTDATED_LOCKFILE: Cannot install with "frozen-lockfile"
+   because pnpm-lock.yaml is not up to date`, plus a note that the specifiers in the lockfile do not
+   match `package.json`. CI fails on purpose so that what gets installed in CI is exactly what
+   developers tested. In CI environments, pnpm turns `frozen-lockfile` on by default.
+:::
+
 ## Primary sources
 
 - [Node.js: Modules, loading from `node_modules` folders](https://nodejs.org/api/modules.html#loading-from-node_modules-folders)
