@@ -227,6 +227,69 @@ triggered the work, not what you can remove to save time.
   rule. What saves time is turning off the whole group of rules, or limiting which files get linted.
 - **Use AST Explorer** to see the tree shape and try selectors before writing a rule.
 
+## Exercises
+
+Try them before opening the answers. The answers were tested with ESLint's `Linter` API and
+`prettier.format`, as installed in this repo.
+
+1. A rule registers `CallExpression` and `CallExpression:exit`, and logs the `callee` name on each
+   call. What is the log order for the code `f(g(h(x)));`?
+2. With the `no-unused-vars` rule, is the following code reported? Why?
+
+   ```js
+   let a = 1;
+   function f() { a = 2; }
+   f();
+   ```
+
+3. Rule A replaces the whole statement `foo(9);` with `bar(9);`. Rule B replaces the literal `9` with
+   `2`. Both are on during `--fix`. What is the final result, and how many times is the file linted?
+4. What does Prettier output (parser `babel`, default options) for the input below? Which parts of
+   the original text are kept?
+
+   ```js
+   const x = (1 + 2) * 3
+   const y = (a)
+
+
+
+   // note
+   const z = 'hi'
+   ```
+
+5. A rule reports with `suggest` (not `fix`) to rename `foo` to `bar`. What happens to the code
+   `foo();` when `eslint --fix` runs?
+
+::: details Answers
+1. **`enter f`, `enter g`, `enter h`, `exit h`, `exit g`, `exit f`.** The depth-first traversal goes
+   from the outermost call to the innermost, then `:exit` runs in reverse order. Use `:exit` when a
+   rule needs to see a node's whole contents first, for example to count something inside a
+   function.
+2. **Yes: `'a' is assigned a value but never used.`** Writing to a variable is not "using" it. Scope
+   data records each reference as a read or a write, and `a` is only ever written. A text search
+   would see `a` twice and treat it as used.
+3. **The result is `bar(2);`, after 3 lint runs.** In the first pass, both fixes are reported with
+   overlapping ranges `[0,7]` and `[4,5]`, so only fix A is applied. The second pass sees `bar(9);`,
+   and fix B can now be applied. The third pass finds no more fixes. Overlapping fixes are not lost,
+   only deferred to the next pass.
+4. **Output:**
+
+   ```js
+   const x = (1 + 2) * 3;
+   const y = a;
+
+   // note
+   const z = "hi";
+   ```
+
+   The parentheses in `(1 + 2)` stay because they change the meaning, while `(a)` loses them because
+   they do not. Three blank lines become one, because Prettier only keeps *whether* there was a blank
+   line. The comment stays, and single quotes become double quotes.
+5. **Nothing changes.** Tested: `fixed` is `false` and the output stays `foo();`. The report is still
+   there, with one suggestion a human can pick in the editor. `--fix` only applies `fix`, because
+   suggestions are meant for changes that could alter behavior.
+:::
+
 ## Primary sources
 
 - [ESLint: Custom rules](https://eslint.org/docs/latest/extend/custom-rules) and

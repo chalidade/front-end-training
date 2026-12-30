@@ -233,6 +233,68 @@ waktu.
   di-lint.
 - **Gunakan AST Explorer** untuk melihat bentuk tree dan mencoba selector sebelum menulis rule.
 
+## Latihan
+
+Kerjakan dulu sebelum membuka jawabannya. Jawaban diuji dengan API `Linter` dari ESLint dan
+`prettier.format` yang terpasang di repo ini.
+
+1. Sebuah rule mendaftarkan `CallExpression` dan `CallExpression:exit`, lalu mencatat nama `callee`
+   setiap kali dipanggil. Apa urutan catatan untuk kode `f(g(h(x)));`?
+2. Dengan rule `no-unused-vars`, apakah kode berikut dilaporkan? Kenapa?
+
+   ```js
+   let a = 1;
+   function f() { a = 2; }
+   f();
+   ```
+
+3. Rule A mengganti seluruh statement `foo(9);` menjadi `bar(9);`. Rule B mengganti literal `9`
+   menjadi `2`. Keduanya aktif saat `--fix`. Apa hasil akhirnya, dan berapa kali file di-lint?
+4. Apa output Prettier (parser `babel`, opsi default) untuk input berikut? Bagian mana yang
+   dipertahankan dari teks asli?
+
+   ```js
+   const x = (1 + 2) * 3
+   const y = (a)
+
+
+
+   // catatan
+   const z = 'hi'
+   ```
+
+5. Sebuah rule melapor dengan `suggest` (bukan `fix`) untuk mengganti nama `foo` menjadi `bar`. Apa
+   yang terjadi pada kode `foo();` saat `eslint --fix` dijalankan?
+
+::: details Jawaban
+1. **`enter f`, `enter g`, `enter h`, `exit h`, `exit g`, `exit f`.** Traversal depth-first masuk
+   dari panggilan terluar ke terdalam, lalu `:exit` dipanggil dalam urutan terbalik. Pakai `:exit`
+   kalau rule perlu melihat seluruh isi node dulu, misalnya untuk menghitung sesuatu di dalam fungsi.
+2. **Ya: `'a' is assigned a value but never used.`** Menulis ke variabel bukan "memakai" variabel.
+   Data scope mencatat setiap referensi sebagai baca atau tulis, dan `a` hanya pernah ditulis.
+   Pencarian teks akan melihat `a` muncul dua kali dan menganggapnya dipakai.
+3. **Hasilnya `bar(2);`, setelah 3 kali lint.** Di pass pertama, kedua fix dilaporkan dengan rentang
+   `[0,7]` dan `[4,5]` yang tumpang tindih, jadi hanya fix A yang diterapkan. Pass kedua melihat
+   `bar(9);`, dan fix B kini bisa diterapkan. Pass ketiga tidak menemukan fix lagi. Fix yang
+   tumpang tindih tidak hilang, hanya ditunda ke pass berikutnya.
+4. **Output:**
+
+   ```js
+   const x = (1 + 2) * 3;
+   const y = a;
+
+   // catatan
+   const z = "hi";
+   ```
+
+   Tanda kurung `(1 + 2)` tetap ada karena mengubah makna, sedangkan `(a)` dibuang karena tidak.
+   Tiga baris kosong menjadi satu, karena Prettier hanya mempertahankan *ada atau tidaknya* baris
+   kosong. Komentar tetap ada, dan kutip tunggal diganti kutip ganda.
+5. **Tidak ada yang berubah.** Diuji: `fixed` bernilai `false` dan output tetap `foo();`. Laporannya
+   masih ada, dengan satu suggestion yang bisa dipilih manusia di editor. `--fix` hanya menerapkan
+   `fix`, karena suggestion dipakai untuk perubahan yang bisa mengubah perilaku.
+:::
+
 ## Sumber primer
 
 - [ESLint: Custom rules](https://eslint.org/docs/latest/extend/custom-rules) dan
