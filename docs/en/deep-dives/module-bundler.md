@@ -266,6 +266,65 @@ starting point for the "Mini bundler" practice project in stage 09. Next challen
 - **Measure, don't guess:** check chunk sizes in the build output, use an analyzer, and track
   bundle size in CI.
 
+## Exercises
+
+Try them before opening the answers. The answers were tested with Node 22 and `rollup@4.65.0`
+(output format `es`).
+
+1. `lib.js` exports `a`, `b`, and `c`. Which exports are left in the bundle for each `main.js` below?
+
+   ```js
+   // version 1
+   import * as lib from "./lib.js";
+   console.log(lib.a);
+
+   // version 2
+   import * as lib from "./lib.js";
+   console.log(lib[globalThis.key]);
+   ```
+
+2. In the circular import example in section 2, `export const a = "A"` is changed to
+   `export function a() { return "A"; }`, and `b.js` logs `typeof a` and `a()`. What happens in
+   native ESM in Node, and why is it different from the `const` version?
+3. `main.js` imports `add` through a barrel file `index.js` that contains `export * from "./math.js"`
+   and `export * from "./side.js"`. `side.js` (from section 4) has `window.__tracked = true;` at the
+   top level. Is that line in the bundle, even though `main.js` uses nothing from `side.js`?
+4. `main.js` loads `chart.js` with `import("./chart.js")`, and file names use `[name]-[hash].js`. You
+   only change the contents of `chart.js`. Which file names change after rebuilding?
+5. The results of the two `make()` calls below are not used. Which ones does Rollup drop?
+
+   ```js
+   import { make } from "some-lib";          // external
+   const x = make();
+   const y = /*#__PURE__*/ make();
+   ```
+
+   What if `make` is a local function that only does `return { big: true }`?
+
+::: details Answers
+1. **Version 1 keeps only `a`; version 2 keeps all three.** In version 2 the export name is only known
+   at runtime, so Rollup builds a full namespace object (`Object.freeze({ a, b, c })`) and cannot drop
+   anything. Static property access on a namespace is safe for tree shaking; dynamic access turns it
+   off.
+2. **`b sees function A`, then `a sees B`.** Function declarations are hoisted and already initialized
+   when the module is instantiated, before any code runs. A `const` is only initialized when its line
+   executes, so accessing it earlier throws a `ReferenceError` (temporal dead zone).
+3. **Yes, it is.** The output contains `add`, `window.__tracked = true;`, then
+   `console.log(add(2, 3));`. The barrel file pulls `side.js` into the graph, and without a
+   `sideEffects` promise the bundler must keep its top-level side effects. This is the cost of barrel
+   files mentioned in Practical implications.
+4. **Both: `chart-*.js` and `main-*.js`.** Tested: `chart-DQQqTIxH.js` and `main-C3pyrtiS.js` became
+   `chart-X0qF6Zs7.js` and `main-B3REOUEd.js`. `main` did not change logically, but its contents
+   include the chunk's file name (`import('./chart-X0qF6Zs7.js')`), so its hash changes too. A small
+   change in a deep chunk can ripple to every chunk that references it, and the browser cache for
+   those files is lost too.
+5. **Only the `/*#__PURE__*/` line is dropped.** `const x = make()` becomes `make();`, because Rollup
+   cannot see inside an external function and must assume it has side effects. If `make` is local and
+   pure, Rollup can analyze it and **both** lines are dropped (the output is only
+   `console.log("ok")`). If a local `make` writes to `window`, the call is kept. The `/*#__PURE__*/`
+   annotation is a promise for cases the bundler cannot analyze.
+:::
+
 ## Primary sources
 
 - [ECMAScript: Modules](https://tc39.es/ecma262/#sec-modules) (cyclic module records, live bindings)
