@@ -265,6 +265,66 @@ latihan "Mini bundler" di tahap 09. Tantangan berikutnya: dukung `export { x } f
 - **Ukur, jangan menebak:** lihat ukuran chunk di output build, pakai analyzer, dan pantau ukuran
   bundle di CI.
 
+## Latihan
+
+Kerjakan dulu sebelum membuka jawabannya. Jawaban diuji dengan Node 22 dan `rollup@4.65.0` (output
+format `es`).
+
+1. `lib.js` meng-export `a`, `b`, dan `c`. Export mana yang tersisa di bundle untuk masing-masing
+   `main.js` berikut?
+
+   ```js
+   // versi 1
+   import * as lib from "./lib.js";
+   console.log(lib.a);
+
+   // versi 2
+   import * as lib from "./lib.js";
+   console.log(lib[globalThis.key]);
+   ```
+
+2. Pada contoh import melingkar di bagian 2, `export const a = "A"` diganti menjadi
+   `export function a() { return "A"; }`, lalu `b.js` mencetak `typeof a` dan `a()`. Apa hasilnya di
+   ESM asli Node, dan kenapa berbeda dengan versi `const`?
+3. `main.js` mengimpor `add` lewat barrel file `index.js` yang berisi `export * from "./math.js"` dan
+   `export * from "./side.js"`. `side.js` (dari bagian 4) punya `window.__tracked = true;` di
+   top-level. Apakah baris itu ada di bundle, padahal `main.js` tidak memakai apa pun dari
+   `side.js`?
+4. `main.js` memuat `chart.js` lewat `import("./chart.js")`, dan nama file memakai `[name]-[hash].js`.
+   Kamu hanya mengubah isi `chart.js`. File mana yang namanya berubah setelah build ulang?
+5. Hasil kedua panggilan `make()` di bawah ini tidak dipakai. Mana yang dibuang Rollup?
+
+   ```js
+   import { make } from "some-lib";          // external
+   const x = make();
+   const y = /*#__PURE__*/ make();
+   ```
+
+   Bagaimana kalau `make` adalah fungsi lokal yang hanya `return { big: true }`?
+
+::: details Jawaban
+1. **Versi 1 hanya menyisakan `a`; versi 2 menyisakan ketiganya.** Di versi 2, nama export baru
+   diketahui saat runtime, jadi Rollup membangun objek namespace lengkap
+   (`Object.freeze({ a, b, c })`) dan tidak bisa membuang apa pun. Akses namespace lewat properti
+   statis aman untuk tree shaking; akses dinamis mematikannya.
+2. **`b sees function A`, lalu `a sees B`.** Deklarasi fungsi di-hoist dan sudah terisi sejak modul
+   di-instantiate, sebelum kode mana pun jalan. `const` baru terisi saat barisnya dieksekusi, jadi
+   aksesnya sebelum itu melempar `ReferenceError` (temporal dead zone).
+3. **Ya, ada.** Output berisi `add`, `window.__tracked = true;`, lalu `console.log(add(2, 3));`.
+   Barrel file membuat `side.js` ikut masuk graf, dan tanpa janji `sideEffects` bundler harus
+   menjalankan efek samping top-level-nya. Ini harga barrel file yang disebut di Implikasi praktis.
+4. **Keduanya: `chart-*.js` dan `main-*.js`.** Diuji: `chart-DQQqTIxH.js` dan `main-C3pyrtiS.js`
+   menjadi `chart-X0qF6Zs7.js` dan `main-B3REOUEd.js`. `main` tidak berubah secara logika, tapi
+   isinya memuat nama file chunk (`import('./chart-X0qF6Zs7.js')`), jadi hash-nya ikut berubah.
+   Perubahan kecil di chunk dalam bisa merambat ke semua chunk yang merujuknya, dan cache browser
+   untuk file itu ikut hangus.
+5. **Hanya baris `/*#__PURE__*/` yang dibuang.** `const x = make()` menjadi `make();`, karena Rollup
+   tidak bisa melihat isi fungsi external dan harus menganggap ia punya efek samping. Kalau `make`
+   lokal dan murni, Rollup bisa menganalisisnya dan **kedua** baris dibuang (output hanya
+   `console.log("ok")`). Kalau `make` lokal menulis ke `window`, panggilannya dipertahankan.
+   Anotasi `/*#__PURE__*/` adalah janji untuk kasus yang tidak bisa dianalisis bundler.
+:::
+
 ## Sumber primer
 
 - [ECMAScript: Modules](https://tc39.es/ecma262/#sec-modules) (cyclic module records, live bindings)
